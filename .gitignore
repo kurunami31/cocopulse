@@ -1,0 +1,29 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# ---- Django ----
+db.sqlite3
+*.sqlite3
+staticfiles/
+media/
+
+# ---- Node ----
+node_modules/
+
+# ---- Office temp / lock files ----
+~$*
+*.tmp
+
+# ---- OS ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- Logs / local ----
+*.log

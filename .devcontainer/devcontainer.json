@@ -1,0 +1,16 @@
+{
+  "name": "CocoPulse Analytics",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "forwardPorts": [4096, 8000],
+  "portsAttributes": {
+    "4096": { "label": "OpenCode server", "onAutoForward": "notify" },
+    "8000": { "label": "Django dev server", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "ms-python.vscode-pylance"]
+    }
+  },
+  "remoteUser": "vscode"
+}
