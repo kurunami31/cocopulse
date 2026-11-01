@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} · CocoPulse Admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=3">
+  <script>
+    /* Admin theme only — separate key from the main app, so the two are independent. */
+    (function () {
+      try {
+        var m = localStorage.getItem("cocopulse-admin-theme");
+        document.documentElement.setAttribute("data-theme", m === "dark" ? "dark" : "light");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name" class="cp-brand">
+    <a href="{% url 'admin:index' %}">
+      <img src="{% static 'img/icon.png' %}" alt="">
+      <span class="cp-brand-text"><span class="cp-coco">Coco</span><span class="cp-pulse">Pulse</span> Analytics</span>
+      <span class="cp-chip">Admin</span>
+    </a>
+  </div>
+{% endblock %}
+
+{% block nav-global %}
+  <button type="button" class="cp-theme-btn" data-admin-theme aria-pressed="false" title="Admin: switch theme">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>
+    </svg>
+    <span class="cp-theme-label">Theme</span>
+  </button>
+  <script src="{% static 'js/admin-theme.js' %}?v=3" defer></script>
+{% endblock %}

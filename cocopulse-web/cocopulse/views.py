@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 
@@ -47,7 +48,6 @@ TEAM = [
 FACTS = [
     ("Institution", "Davao Oriental State University"),
     ("Program", "BS Information Technology — major in Business Analytics"),
-    ("Course", "ITP 131 · Networking 2"),
     ("Location", "Mati City, Davao Oriental"),
     ("Stack", "Django · pandas · SQLite · Chart.js · GSAP"),
     ("Privacy", "Data Privacy Act of 2012 (RA 10173)"),
@@ -68,3 +68,9 @@ def about(request):
         "about.html",
         {"team": TEAM, "facts": FACTS, "stages": STAGES},
     )
+
+
+@login_required
+def profile(request):
+    """Account page. Deliberately separate from the theme control."""
+    return render(request, "profile.html")

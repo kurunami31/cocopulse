@@ -209,12 +209,20 @@ body {
 .side-links a:hover { color: var(--ink); background: var(--surface-3); }
 .side-links a.is-active { color: var(--accent-ink); background: var(--accent-soft); font-weight: 550; }
 .side-foot { padding: 6px 10px 12px; }
+/* account row: profile link and the theme control are separate affordances */
+.acct-row { display: flex; align-items: center; gap: 6px; }
 .user-chip {
-  display: flex; align-items: center; gap: 9px; width: 100%;
-  padding: 7px 9px; border: 0; border-radius: var(--r-md); background: transparent;
-  cursor: pointer; text-align: left; transition: background .15s var(--ease);
+  display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0;
+  padding: 7px 9px; border-radius: var(--r-md); background: transparent;
+  color: inherit; text-decoration: none; cursor: pointer; text-align: left;
+  transition: background .15s var(--ease);
 }
-.user-chip:hover { background: var(--surface-3); }
+.user-chip:hover { background: var(--surface-3); color: inherit; }
+.theme-btn { flex: 0 0 auto; }
+.theme-btn .ic-sun { display: block; }
+.theme-btn .ic-moon { display: none; }
+.dark .theme-btn .ic-sun { display: none; }
+.dark .theme-btn .ic-moon { display: block; }
 .avatar {
   width: 28px; height: 28px; flex: none; border-radius: 8px;
   display: grid; place-items: center; font-size: 11.5px; font-weight: 600;
@@ -285,7 +293,12 @@ body {
 /* ---------- About page ---------- */
 .about-hero { display: grid; gap: 18px; }
 @media (min-width: 900px) { .about-hero { grid-template-columns: 200px 1fr; align-items: center; } }
-.about-hero img { width: 160px; height: 160px; object-fit: contain; }
+.about-logo img { width: 168px; height: auto; display: block; }
+
+/* The wordmark ink is near-black, so dark mode needs its own file. */
+.logo-swap .logo-dark { display: none; }
+.dark .logo-swap .logo-light { display: none; }
+.dark .logo-swap .logo-dark { display: block; }
 .about-lede { font-size: 15px; color: var(--muted); max-width: 62ch; }
 
 .team-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(238px, 1fr)); }

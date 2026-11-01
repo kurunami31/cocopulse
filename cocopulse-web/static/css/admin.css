@@ -1,0 +1,407 @@
+/* ============================================================
+   CocoPulse Analytics — Django admin theme
+   Mirrors the app: warm neutrals, one green accent, soft surfaces,
+   no divider chrome. Maps Django's admin variables onto our tokens.
+   ============================================================ */
+
+:root,
+html[data-theme="light"] {
+  --cp-bg: #f6f5f2;
+  --cp-surface: #ffffff;
+  --cp-surface-2: #fbfaf8;
+  --cp-surface-3: #f1efea;
+  --cp-line: #e5e2db;
+  --cp-line-strong: #d6d2c8;
+  --cp-ink: #191815;
+  --cp-muted: #6d685f;
+  --cp-subtle: #9d9789;
+  --cp-accent: #1d6f52;
+  --cp-accent-hover: #175c44;
+  --cp-accent-soft: #e6f1ec;
+  --cp-accent-ink: #10402f;
+  --cp-danger: #9a3a31;
+  --cp-warn: #8f6410;
+  --cp-shadow: 0 1px 2px rgba(25, 24, 21, .04), 0 1px 3px rgba(25, 24, 21, .05);
+  --cp-radius: 12px;
+}
+
+html[data-theme="dark"] {
+  --cp-bg: #100f0e;
+  --cp-surface: #191816;
+  --cp-surface-2: #1f1e1b;
+  --cp-surface-3: #262420;
+  --cp-line: #2d2b26;
+  --cp-line-strong: #3b3832;
+  --cp-ink: #efece6;
+  --cp-muted: #a09a8e;
+  --cp-subtle: #78726a;
+  --cp-accent: #58c39a;
+  --cp-accent-hover: #6fd2ac;
+  --cp-accent-soft: #15302a;
+  --cp-accent-ink: #d5f3e7;
+  --cp-danger: #e28d82;
+  --cp-warn: #d7a748;
+  --cp-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --cp-bg: #100f0e; --cp-surface: #191816; --cp-surface-2: #1f1e1b; --cp-surface-3: #262420;
+    --cp-line: #2d2b26; --cp-line-strong: #3b3832; --cp-ink: #efece6; --cp-muted: #a09a8e;
+    --cp-subtle: #78726a; --cp-accent: #58c39a; --cp-accent-hover: #6fd2ac;
+    --cp-accent-soft: #15302a; --cp-accent-ink: #d5f3e7; --cp-danger: #e28d82; --cp-warn: #d7a748;
+    --cp-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  }
+}
+
+/* ---- map Django's admin variables onto ours ---- */
+html {
+  --primary: var(--cp-accent);
+  --secondary: var(--cp-accent-hover);
+  --accent: var(--cp-accent-soft);
+  --primary-fg: #ffffff;
+  --body-fg: var(--cp-ink);
+  --body-bg: var(--cp-bg);
+  --body-quiet-color: var(--cp-muted);
+  --body-medium-color: var(--cp-muted);
+  --body-loud-color: var(--cp-ink);
+  --header-color: var(--cp-muted);
+  --header-branding-color: var(--cp-ink);
+  --header-bg: var(--cp-bg);
+  --header-link-color: var(--cp-ink);
+  --breadcrumbs-fg: var(--cp-subtle);
+  --breadcrumbs-link-fg: var(--cp-muted);
+  --breadcrumbs-bg: transparent;
+  --link-fg: var(--cp-accent);
+  --link-hover-color: var(--cp-accent-hover);
+  --link-selected-fg: var(--cp-accent-ink);
+  --hairline-color: var(--cp-line);
+  --border-color: var(--cp-line);
+  --error-fg: var(--cp-danger);
+  --message-success-bg: var(--cp-accent-soft);
+  --message-warning-bg: #fbf2e0;
+  --message-error-bg: #fbecea;
+  --darkened-bg: var(--cp-surface-2);
+  --selected-bg: var(--cp-surface-3);
+  --selected-row: var(--cp-accent-soft);
+  --button-fg: #ffffff;
+  --button-bg: var(--cp-accent);
+  --button-hover-bg: var(--cp-accent-hover);
+  --default-button-bg: var(--cp-accent);
+  --default-button-hover-bg: var(--cp-accent-hover);
+  --close-button-bg: var(--cp-muted);
+  --close-button-hover-bg: var(--cp-ink);
+  --delete-button-bg: var(--cp-danger);
+  --delete-button-hover-bg: var(--cp-danger);
+}
+
+html[data-theme="dark"] {
+  --primary-fg: #0b1f18;
+  --button-fg: #0b1f18;
+  --message-warning-bg: #2c2517;
+  --message-error-bg: #331d1a;
+}
+
+/* ---- base ---- */
+body {
+  font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; }
+a:link, a:visited { color: var(--cp-accent); }
+a:hover { color: var(--cp-accent-hover); }
+
+/* ---- header ---- */
+#header {
+  background: var(--cp-bg);
+  color: var(--cp-ink);
+  padding: 14px 26px;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.cp-brand a { display: inline-flex; align-items: center; gap: 9px; color: var(--cp-ink) !important; }
+.cp-brand img { width: 26px; height: 26px; display: block; }
+.cp-brand-text { font-size: 15.5px; font-weight: 700; letter-spacing: -.02em; }
+.cp-brand-text .cp-pulse { color: var(--cp-accent); font-style: italic; }
+.cp-chip {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  background: var(--cp-surface-3); color: var(--cp-muted);
+  border-radius: 6px; padding: 2px 7px;
+}
+#user-tools { font-size: 12px; color: var(--cp-subtle); margin-left: auto; }
+#user-tools a { color: var(--cp-muted); font-weight: 500; }
+#user-tools a:hover { color: var(--cp-accent); }
+
+/* Django's built-in theme switch is hidden: the admin has its own control
+   with a separate storage key, so app and admin themes stay independent. */
+.theme-toggle { display: none !important; }
+
+.cp-theme-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  margin-left: 14px; padding: 6px 11px;
+  font-family: inherit; font-size: 12.5px; font-weight: 500;
+  background: var(--cp-surface); color: var(--cp-muted);
+  border: 1px solid var(--cp-line-strong); border-radius: 9px; cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .08s ease;
+}
+.cp-theme-btn:hover { background: var(--cp-surface-3); color: var(--cp-ink); }
+.cp-theme-btn:active { transform: translateY(1px); }
+.cp-theme-btn svg { flex: none; }
+html[data-theme="dark"] .cp-theme-btn svg { opacity: 1; }
+html[data-theme="light"] .cp-theme-btn svg { opacity: .55; }
+@media (max-width: 640px) { .cp-theme-label { display: none; } }
+
+/* ---- breadcrumbs (kept minimal, no bar) ---- */
+div.breadcrumbs {
+  background: transparent;
+  color: var(--cp-subtle);
+  padding: 6px 26px 10px;
+  border: 0;
+  font-size: 12px;
+}
+div.breadcrumbs a { color: var(--cp-muted); }
+
+/* ---- layout ---- */
+#content { padding: 8px 26px 40px; }
+#content h1 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+/* Module captions were bare grey text on the card and read as washed out.
+   Give them a real header strip with readable contrast. */
+#content h2, .module h2, .module caption, .inline-group h2 {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--cp-muted);
+  background: var(--cp-surface-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--cp-line) 65%, transparent);
+  padding: 11px 16px;
+}
+#nav-sidebar {
+  background: var(--cp-surface);
+  border: 0;
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+  padding: 8px;
+  margin: 0 0 18px;
+}
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited { color: var(--cp-subtle); }
+#nav-sidebar .current-model { background: var(--cp-accent-soft); border-radius: 8px; }
+
+/* ---- modules / fieldsets become cards ---- */
+.module, .inline-group, fieldset.module {
+  background: var(--cp-surface);
+  border: 0;
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.module.collapsed { box-shadow: var(--cp-shadow); }
+fieldset.module { padding: 6px 0 12px; }
+.module > h2, .module > caption { border: 0; }
+.module table { width: 100%; }
+
+/* dashboard tiles */
+.dashboard .module table th { width: auto; }
+.dashboard .module table td { padding: 10px 16px; }
+
+/* ---- tables ---- */
+#changelist table, table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#changelist table thead th,
+table thead th {
+  background: var(--cp-surface);
+  color: var(--cp-subtle);
+  font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  border: 0;
+  border-bottom: 1px solid var(--cp-line);
+  padding: 10px 14px;
+}
+#changelist table tbody td, table tbody td, table tbody th {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--cp-line) 50%, transparent);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+#changelist table tbody tr:last-child td { border-bottom: 0; }
+#changelist table tbody tr:hover { background: var(--cp-surface-2); }
+#changelist table tbody tr.selected { background: var(--cp-accent-soft); }
+.row1, .row2 { background: transparent; }
+
+/* ---- buttons ---- */
+.button, input[type="submit"], input[type="button"], button, .submit-row input, a.button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 8px 14px;
+  height: auto;
+  line-height: 1.2;
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .08s ease;
+}
+.button:active, input[type="submit"]:active { transform: translateY(1px); }
+input[type="submit"].default, .button.default { background: var(--cp-accent); color: var(--cp-btn-fg, #fff); }
+html[data-theme="dark"] input[type="submit"].default,
+html[data-theme="dark"] .button.default { color: #0b1f18; }
+.submit-row {
+  background: var(--cp-surface);
+  border: 0;
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+  padding: 14px 16px;
+  margin: 18px 0;
+}
+.submit-row a.deletelink, .deletelink {
+  background: var(--cp-danger);
+  color: #fff;
+  border-radius: 9px;
+  padding: 8px 14px;
+  height: auto;
+}
+.object-tools a:link, .object-tools a:visited {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-line-strong);
+  color: var(--cp-ink);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.object-tools a:hover { background: var(--cp-surface-3); }
+
+/* ---- links / actions ---- */
+#changelist .actions {
+  background: var(--cp-surface);
+  border: 0;
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+  padding: 10px 16px;
+  margin-bottom: 14px;
+}
+#changelist .actions select { border-radius: 8px; }
+#changelist .toplinks { border-bottom: 0; }
+#changelist .paginator {
+  background: transparent;
+  border: 0;
+  color: var(--cp-muted);
+  padding: 10px 4px;
+}
+#changelist-filter {
+  background: var(--cp-surface);
+  border: 0;
+  border-radius: var(--cp-radius);
+  box-shadow: var(--cp-shadow);
+  overflow: hidden;
+}
+#changelist-filter h2 {
+  background: transparent;
+  color: var(--cp-subtle);
+  border-bottom: 1px solid var(--cp-line);
+}
+#changelist-filter li.selected a { color: var(--cp-accent); font-weight: 600; }
+
+#changelist-search input[type="text"] { border-radius: 9px 0 0 9px; }
+#changelist-search input[type="submit"] { border-radius: 0 9px 9px 0; }
+
+/* ---- forms ---- */
+input[type="text"], input[type="password"], input[type="email"], input[type="url"],
+input[type="number"], input[type="search"], textarea, select, .vTextField {
+  font-family: inherit;
+  font-size: 13.5px;
+  background: var(--cp-surface);
+  color: var(--cp-ink);
+  border: 1px solid var(--cp-line-strong);
+  border-radius: 9px;
+  padding: 8px 11px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--cp-accent);
+  box-shadow: 0 0 0 2px var(--cp-bg), 0 0 0 4px color-mix(in srgb, var(--cp-accent) 45%, transparent);
+}
+form .aligned label { color: var(--cp-ink); font-weight: 550; font-size: 12.5px; }
+.help, .helptext, p.help { color: var(--cp-subtle); font-size: 11.5px; }
+.required label:after { color: var(--cp-danger); }
+.readonly { background: var(--cp-surface-2); border-radius: 8px; }
+.selector select { border-radius: 9px; }
+.calendar, .clock { border-radius: 9px; }
+
+/* ---- messages ---- */
+ul.messagelist li {
+  border-radius: 10px;
+  font-size: 13px;
+  padding: 11px 15px;
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent-ink);
+}
+ul.messagelist li.warning { background: var(--message-warning-bg); color: var(--cp-warn); }
+ul.messagelist li.error { background: var(--message-error-bg); color: var(--cp-danger); }
+
+/* ---- misc chrome ---- */
+#footer { color: var(--cp-subtle); border: 0; font-size: 11.5px; padding: 18px 26px; }
+.errornote {
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--cp-danger) 35%, transparent);
+  background: var(--message-error-bg);
+  color: var(--cp-danger);
+}
+.inline-related { background: transparent; }
+.inline-related h3 {
+  background: var(--cp-surface-2);
+  border: 0;
+  color: var(--cp-muted);
+  font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+}
+.calendarbox, .clockbox, .related-widget-wrapper { border-radius: var(--cp-radius); }
+.paginator a:link, .paginator a:visited { color: var(--cp-accent); }
+
+/* ---- balance: one centred column for every band ---- */
+#header, div.breadcrumbs, #content, #footer {
+  max-width: 1240px;
+  margin-inline: auto;
+  width: 100%;
+}
+.dashboard #content { max-width: 1040px; }
+.dashboard #content-main { width: 100%; }
+.dashboard .module { width: 100%; }
+
+/* ---- contrast: header chrome was blending into the theme ---- */
+#user-tools { color: var(--cp-muted); }
+#user-tools strong { color: var(--cp-ink); font-weight: 600; }
+#user-tools a:link, #user-tools a:visited { color: var(--cp-muted); }
+#user-tools a:hover { color: var(--cp-accent); }
+
+/* The generic button rule was styling the header's log-out control as a filled
+   button, which is what made that row look broken. Keep header actions as text. */
+#user-tools button, #logout-form button, #logout-form input[type="submit"] {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--cp-muted) !important;
+  padding: 0 !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+#user-tools button:hover, #logout-form button:hover { color: var(--cp-accent) !important; text-decoration: underline; }
+
+/* module rows: clearer link targets and row rhythm */
+.module td a:link, .module td a:visited { color: var(--cp-accent); }
+.module td a:hover { color: var(--cp-accent-hover); }
+.dashboard .module table th { padding-left: 16px; }
+.dashboard .module table td { padding-right: 16px; }
+
+@media (max-width: 1024px) {
+  #content { padding: 8px 16px 32px; }
+  #header { padding: 12px 16px; }
+  div.breadcrumbs { padding: 6px 16px 10px; }
+}

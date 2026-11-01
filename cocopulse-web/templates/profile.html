@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Your profile · CocoPulse Analytics{% endblock %}
+{% block crumb %}Account{% endblock %}
+{% block pagetitle %}Your profile{% endblock %}
+{% block actions %}
+  {% if user.is_staff %}
+    <a class="btn btn-outline btn-sm" href="/admin/">Open admin</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="grid gap-4 lg:grid-cols-[minmax(0,420px)_1fr]">
+  <section class="card card-pad" data-spotlight data-reveal="0">
+    <div class="flex items-center gap-3">
+      <span class="avatar" style="width:46px;height:46px;border-radius:12px;font-size:17px">
+        {{ user.username|slice:":1"|upper }}
+      </span>
+      <div class="min-w-0">
+        <div class="h2 truncate">{{ user.get_full_name|default:user.username }}</div>
+        <div class="text-subtle text-xs truncate">{{ user.email|default:"no email on file" }}</div>
+      </div>
+    </div>
+
+    <div class="divider my-4"></div>
+
+    <div class="fact-grid">
+      <div>
+        <div class="fact-label">Username</div>
+        <div class="fact-value">{{ user.username }}</div>
+      </div>
+      <div>
+        <div class="fact-label">Role</div>
+        <div class="fact-value">
+          {% if user.profile %}{{ user.profile.get_role_display }}{% elif user.is_staff %}Administrator{% else %}Member{% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="fact-label">Cooperative</div>
+        <div class="fact-value">{{ user.profile.cooperative|default:"—" }}</div>
+      </div>
+      <div>
+        <div class="fact-label">Joined</div>
+        <div class="fact-value tnum">{{ user.date_joined|date:"M j, Y" }}</div>
+      </div>
+      <div>
+        <div class="fact-label">Last login</div>
+        <div class="fact-value tnum">{{ user.last_login|date:"M j, Y · H:i"|default:"—" }}</div>
+      </div>
+      <div>
+        <div class="fact-label">Staff access</div>
+        <div class="fact-value">{{ user.is_staff|yesno:"Yes,No" }}</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mt-5">
+      {% if user.is_staff %}
+        <a class="btn btn-outline btn-sm" href="/admin/password_change/">Change password</a>
+      {% endif %}
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button class="btn btn-ghost btn-sm signout-btn">Sign out</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="card h-fit" data-reveal="1">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Appearance</h2>
+        <p class="text-xs text-subtle">Light or dark, remembered on this device only</p>
+      </div>
+    </div>
+    <div class="card-pad">
+      <p class="text-muted pretty mb-3" style="max-width:60ch">
+        The theme control lives here and in the sidebar footer. It is separate from your
+        account details, and separate again from the Django admin, which keeps its own
+        light/dark setting.
+      </p>
+      <button class="btn btn-outline btn-sm" data-theme-toggle aria-pressed="false">
+        Switch theme
+      </button>
+    </div>
+  </section>
+</div>
+{% endblock %}

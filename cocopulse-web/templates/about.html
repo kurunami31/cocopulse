@@ -6,7 +6,10 @@
 
 {% block content %}
 <section class="card card-pad about-hero" data-spotlight data-reveal="0">
-  <img src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+  <span class="about-logo logo-swap">
+    <img class="logo-light" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+    <img class="logo-dark" src="{% static 'img/logo-dark.png' %}" alt="CocoPulse Analytics">
+  </span>
   <div>
     <h2 class="h1" style="font-size:22px">Coconut yield and price analytics for Mati City</h2>
     <p class="about-lede mt-2 pretty">

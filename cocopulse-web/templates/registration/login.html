@@ -21,13 +21,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=8">
-  <script src="{% static 'js/effects.js' %}?v=8" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=8" defer></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=10">
+  <script src="{% static 'js/effects.js' %}?v=10" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=10" defer></script>
   <style>
     .auth { min-height: 100dvh; display: grid; place-items: center; padding: 26px; }
     .auth-panel { width: 100%; max-width: 410px; position: relative; z-index: 1; }
-    .auth-logo { height: 42px; width: auto; display: block; margin: 0 auto 18px; }
+    .auth-logo { display: block; margin: 0 auto 18px; width: fit-content; }
+    .auth-logo img { height: 42px; width: auto; display: block; }
     .auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); overflow: hidden; }
     .auth-top { padding: 24px 26px 18px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
     .auth-body { padding: 20px 26px 24px; }
@@ -39,7 +40,10 @@
   <div class="aurora" aria-hidden="true"></div>
   <main class="auth">
     <div class="auth-panel animate-in">
-      <img class="auth-logo" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+      <span class="auth-logo logo-swap">
+        <img class="logo-light" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+        <img class="logo-dark" src="{% static 'img/logo-dark.png' %}" alt="CocoPulse Analytics">
+      </span>
 
       <div class="auth-card" data-spotlight data-tilt>
         <div class="auth-top">
