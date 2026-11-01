@@ -1,46 +1,99 @@
 {% extends "base.html" %}
-{% block title %}Validation Queue{% endblock %}
+{% block title %}Validation queue · CocoPulse Analytics{% endblock %}
+{% block crumb %}Collect{% endblock %}
+{% block pagetitle %}Validation queue{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'collection:import' %}">Import CSV</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'collection:harvest_new' %}">New record</a>
+{% endblock %}
+
 {% block content %}
-<h1 class="text-2xl font-bold mb-1">Validation Queue</h1>
-<p class="text-sm text-slate-500 mb-4">Approve records to include them in analytics and reports.</p>
+<p class="lede mb-4">Only approved records reach the analytics. Approving or rejecting is reversible from the admin.</p>
 
-<div class="bg-white rounded shadow p-4 mb-6">
-  <h2 class="font-semibold mb-2">Pending Harvest Records</h2>
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Farm</th><th>Date</th><th>Volume (kg)</th><th>Variety</th><th></th></tr></thead>
-    <tbody>
-    {% for r in harvests %}
-      <tr class="border-t">
-        <td class="py-1">{{ r.farm }}</td><td>{{ r.date }}</td><td>{{ r.volume_kg }}</td><td>{{ r.variety }}</td>
-        <td class="text-right">
-          <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'approved' %}" class="inline">{% csrf_token %}<button class="text-emerald-700 underline">Approve</button></form>
-          <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'rejected' %}" class="inline ml-2">{% csrf_token %}<button class="text-red-600 underline">Reject</button></form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="py-2 text-slate-400">No pending harvest records.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
+<div class="stack">
+  <div class="card overflow-hidden">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Harvest records</h2>
+        <p class="text-xs text-subtle">{{ harvests|length }} awaiting review</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Farm</th><th>Date</th><th class="num">Volume (kg)</th><th>Variety</th><th></th></tr></thead>
+        <tbody>
+        {% for r in harvests %}
+          <tr>
+            <td class="font-medium">{{ r.farm }}</td>
+            <td class="muted">{{ r.date }}</td>
+            <td class="num">{{ r.volume_kg }}</td>
+            <td class="muted">{{ r.variety }}</td>
+            <td>
+              <div class="flex justify-end gap-1">
+                <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'approved' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline">Approve</button>
+                </form>
+                <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'rejected' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-danger">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">
+            <div class="empty">
+              <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+              <span class="empty-title">Queue is clear</span>
+              <span class="empty-text">No harvest records are waiting for review.</span>
+            </div>
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
-<div class="bg-white rounded shadow p-4">
-  <h2 class="font-semibold mb-2">Pending Price Records</h2>
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Cooperative</th><th>Date</th><th>Grade</th><th>PHP/kg</th><th></th></tr></thead>
-    <tbody>
-    {% for r in prices %}
-      <tr class="border-t">
-        <td class="py-1">{{ r.cooperative }}</td><td>{{ r.date }}</td><td>{{ r.grade }}</td><td>{{ r.price_per_kg }}</td>
-        <td class="text-right">
-          <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'approved' %}" class="inline">{% csrf_token %}<button class="text-emerald-700 underline">Approve</button></form>
-          <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'rejected' %}" class="inline ml-2">{% csrf_token %}<button class="text-red-600 underline">Reject</button></form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="py-2 text-slate-400">No pending price records.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+  <div class="card overflow-hidden">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Price records</h2>
+        <p class="text-xs text-subtle">{{ prices|length }} awaiting review</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Cooperative</th><th>Date</th><th>Grade</th><th class="num">PHP/kg</th><th>Buyer</th><th></th></tr></thead>
+        <tbody>
+        {% for r in prices %}
+          <tr>
+            <td class="font-medium">{{ r.cooperative }}</td>
+            <td class="muted">{{ r.date }}</td>
+            <td class="muted">{{ r.grade }}</td>
+            <td class="num">{{ r.price_per_kg }}</td>
+            <td class="muted">{{ r.buyer|default:"—" }}</td>
+            <td>
+              <div class="flex justify-end gap-1">
+                <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'approved' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-outline">Approve</button>
+                </form>
+                <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'rejected' %}">{% csrf_token %}
+                  <button class="btn btn-sm btn-danger">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">
+            <div class="empty">
+              <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17l6-6 4 3 8-9"/></svg></span>
+              <span class="empty-title">Queue is clear</span>
+              <span class="empty-text">No price records are waiting for review.</span>
+            </div>
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -1,29 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Price Trends{% endblock %}
+{% block title %}Price trends · CocoPulse Analytics{% endblock %}
+{% block crumb %}Insights{% endblock %}
+{% block pagetitle %}Price trends{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'reports:export_price' %}">Export Excel</a>
+{% endblock %}
+
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Copra Price Trends (PHP per kg)</h1>
-<div class="bg-white rounded shadow p-4 mb-6"><canvas id="chart" height="110"></canvas></div>
-<div class="bg-white rounded shadow p-4">
-  <h2 class="font-semibold mb-2">Average Price by Buyer</h2>
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Buyer</th><th>Average (PHP/kg)</th><th>Records</th></tr></thead>
-    <tbody>
-    {% for b in buyers %}
-      <tr class="border-t"><td class="py-1">{{ b.buyer }}</td><td>{{ b.avg_price|floatformat:2 }}</td><td>{{ b.records }}</td></tr>
-    {% empty %}
-      <tr><td colspan="3" class="py-2 text-slate-400">No approved price records yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="stack">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Copra price over time</h2>
+        <p class="text-xs text-subtle">Monthly average, PHP per kilogram</p>
+      </div>
+    </div>
+    <div class="card-pad">
+      {% if trends %}
+        <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17l6-6 4 3 8-9"/></svg></span>
+          <span class="empty-title">No price records</span>
+          <span class="empty-text">Add copra buying prices to see seasonal movement.</span>
+          <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:price_new' %}">Record price</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Average price by buyer</h2>
+        <p class="text-xs text-subtle">Who pays what, across all approved records</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead><tr><th>Buyer</th><th class="num">Average (PHP/kg)</th><th class="num">Records</th></tr></thead>
+        <tbody>
+        {% for b in buyers %}
+          <tr>
+            <td class="font-medium">{{ b.buyer }}</td>
+            <td class="num">{{ b.avg_price|floatformat:2 }}</td>
+            <td class="num muted">{{ b.records }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">
+            <div class="empty"><span class="empty-title">No buyer data</span><span class="empty-text">Prices appear here once approved.</span></div>
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
 {{ labels|json_script:"labels" }}{{ values|json_script:"values" }}
 <script>
-  const labels = JSON.parse(document.getElementById('labels').textContent);
-  const values = JSON.parse(document.getElementById('values').textContent);
-  new Chart(document.getElementById('chart'), {
-    type: 'line',
-    data: { labels: labels, datasets: [{ label: 'PHP/kg', data: values, borderColor: '#1f4e79', backgroundColor: 'rgba(31,78,121,.15)', fill: true, tension: .3 }] },
-    options: { plugins: { legend: { display: false } } }
+  document.addEventListener("DOMContentLoaded", function () {
+    const labels = JSON.parse(document.getElementById("labels").textContent);
+    const values = JSON.parse(document.getElementById("values").textContent);
+    if (labels.length) cpChart("chart", { type: "line", data: { labels: labels, datasets: [{ label: "PHP/kg", data: values, fill: true }] } });
   });
 </script>
 {% endblock %}

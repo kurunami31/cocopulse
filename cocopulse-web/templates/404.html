@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · CocoPulse Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <main style="min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center">
+    <div class="animate-in">
+      <span class="mono text-subtle" style="font-size:12px;letter-spacing:.18em">ERROR 404</span>
+      <h1 class="h1 mt-3 balance" style="font-size:30px">That page isn't here</h1>
+      <p class="lede mt-2 mx-auto pretty">The link may be out of date, or the record you were looking for was removed.</p>
+      <div class="flex items-center justify-center gap-2 mt-5">
+        <a class="btn btn-primary" href="/">Back to dashboard</a>
+        <a class="btn btn-outline" href="/collection/queue/">Validation queue</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

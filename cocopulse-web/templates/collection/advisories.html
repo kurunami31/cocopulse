@@ -1,23 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Advisories{% endblock %}
+{% block title %}Advisories · CocoPulse Analytics{% endblock %}
+{% block crumb %}Output{% endblock %}
+{% block pagetitle %}Advisories{% endblock %}
+{% block actions %}
+  <a class="btn btn-primary btn-sm" href="{% url 'collection:advisory_new' %}">Compose advisory</a>
+{% endblock %}
+
 {% block content %}
-<div class="flex items-center justify-between mb-4">
-  <h1 class="text-2xl font-bold">Advisories</h1>
-  <a href="{% url 'collection:advisory_new' %}" class="rounded bg-[#1f4e79] text-white px-3 py-2 text-sm">Compose advisory</a>
-</div>
-<div class="bg-white rounded shadow p-4">
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Cooperative</th><th>Channel</th><th>Status</th><th>Message</th></tr></thead>
-    <tbody>
-    {% for a in advisories %}
-      <tr class="border-t align-top">
-        <td class="py-1">{{ a.cooperative }}</td><td>{{ a.channel }}</td><td>{{ a.status }}</td>
-        <td class="text-slate-600">{{ a.message|truncatechars:120 }}</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="4" class="py-2 text-slate-400">No advisories yet. SMS dispatch is stubbed for the demo.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="card overflow-hidden">
+  <div class="card-head">
+    <div>
+      <h2 class="h2">Sent and drafted advisories</h2>
+      <p class="text-xs text-subtle">SMS dispatch is stubbed in this prototype</p>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Cooperative</th><th>Channel</th><th>Status</th><th>Message</th></tr></thead>
+      <tbody>
+      {% for a in advisories %}
+        <tr>
+          <td class="font-medium">{{ a.cooperative }}</td>
+          <td class="muted">{{ a.channel }}</td>
+          <td><span class="badge badge-neutral"><span class="dot"></span>{{ a.status }}</span></td>
+          <td class="muted">{{ a.message|truncatechars:110 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">
+          <div class="empty">
+            <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
+            <span class="empty-title">No advisories yet</span>
+            <span class="empty-text">Advisories tell cooperatives when to sell and which farms to prioritise for replanting.</span>
+            <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:advisory_new' %}">Compose the first one</a>
+          </div>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

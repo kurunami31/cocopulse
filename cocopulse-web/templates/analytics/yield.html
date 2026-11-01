@@ -1,28 +1,65 @@
 {% extends "base.html" %}
-{% block title %}Yield Analysis{% endblock %}
+{% block title %}Yield analysis · CocoPulse Analytics{% endblock %}
+{% block crumb %}Insights{% endblock %}
+{% block pagetitle %}Yield analysis{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'reports:export_yield' %}">Export Excel</a>
+{% endblock %}
+
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Yield Analysis (kg per hectare)</h1>
-<div class="bg-white rounded shadow p-4 mb-6"><canvas id="chart" height="110"></canvas></div>
-<div class="bg-white rounded shadow p-4">
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Farm</th><th>Area (ha)</th><th>Total (kg)</th><th>Yield per ha</th></tr></thead>
-    <tbody>
-    {% for r in rows %}
-      <tr class="border-t"><td class="py-1">Farm {{ r.farm_id }}</td><td>{{ r.area_ha|floatformat:2 }}</td><td>{{ r.total_kg|floatformat:0 }}</td><td>{{ r.yield_per_ha|floatformat:2 }}</td></tr>
-    {% empty %}
-      <tr><td colspan="4" class="py-2 text-slate-400">No approved harvest records yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="stack">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Yield per hectare</h2>
+        <p class="text-xs text-subtle">Kilograms per hectare, ranked by farm</p>
+      </div>
+    </div>
+    <div class="card-pad">
+      {% if rows %}
+        <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="empty-title">Nothing to analyse yet</span>
+          <span class="empty-text">Approve harvest records to compute yield per hectare.</span>
+          <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:queue' %}">Go to validation queue</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr><th>Farm</th><th class="num">Area (ha)</th><th class="num">Total (kg)</th><th class="num">Yield per ha</th></tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="font-medium">Farm {{ r.farm_id }}</td>
+            <td class="num">{{ r.area_ha|floatformat:2 }}</td>
+            <td class="num">{{ r.total_kg|floatformat:0 }}</td>
+            <td class="num font-medium">{{ r.yield_per_ha|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">
+            <div class="empty"><span class="empty-title">No approved harvests</span><span class="empty-text">Records appear here once validated.</span></div>
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
 {{ labels|json_script:"labels" }}{{ values|json_script:"values" }}
 <script>
-  const labels = JSON.parse(document.getElementById('labels').textContent);
-  const values = JSON.parse(document.getElementById('values').textContent);
-  new Chart(document.getElementById('chart'), {
-    type: 'bar',
-    data: { labels: labels, datasets: [{ label: 'kg/ha', data: values, backgroundColor: '#0e6e5c' }] },
-    options: { plugins: { legend: { display: false } } }
+  document.addEventListener("DOMContentLoaded", function () {
+    const labels = JSON.parse(document.getElementById("labels").textContent);
+    const values = JSON.parse(document.getElementById("values").textContent);
+    if (labels.length) cpChart("chart", { type: "bar", data: { labels: labels, datasets: [{ label: "kg/ha", data: values }] } });
   });
 </script>
 {% endblock %}

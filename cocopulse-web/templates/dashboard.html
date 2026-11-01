@@ -1,49 +1,120 @@
 {% extends "base.html" %}
-{% block title %}Dashboard - CocoPulse Analytics{% endblock %}
+{% block title %}Dashboard · CocoPulse Analytics{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block pagetitle %}Dashboard{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'collection:import' %}">Import CSV</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'collection:harvest_new' %}">Record data</a>
+{% endblock %}
+
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Dashboard</h1>
-
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Cooperatives</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.cooperatives }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Farmers</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.farmers }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Farms</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.farms }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Pending validation</div><div class="text-2xl font-bold text-amber-600">{{ kpis.pending }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Approved harvests</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.approved_harvests }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Total volume (kg)</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.total_volume_kg|floatformat:0 }}</div></div>
-  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Average price (PHP/kg)</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.avg_price|floatformat:2 }}</div></div>
-</div>
-
-<div class="grid md:grid-cols-2 gap-4">
-  <div class="bg-white rounded shadow p-4">
-    <h2 class="font-semibold mb-2">Monthly Production (kg)</h2>
-    <canvas id="prodChart" height="140"></canvas>
+<section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card kpi">
+    <span class="kpi-label">Cooperatives</span>
+    <span class="kpi-value tnum">{{ kpis.cooperatives }}</span>
+    <span class="kpi-note">Subscribed to the service</span>
   </div>
-  <div class="bg-white rounded shadow p-4">
-    <h2 class="font-semibold mb-2">Average Copra Price (PHP/kg)</h2>
-    <canvas id="priceChart" height="140"></canvas>
+  <div class="card kpi">
+    <span class="kpi-label">Farmers</span>
+    <span class="kpi-value tnum">{{ kpis.farmers }}</span>
+    <span class="kpi-note">With recorded consent</span>
   </div>
-</div>
+  <div class="card kpi">
+    <span class="kpi-label">Farms</span>
+    <span class="kpi-value tnum">{{ kpis.farms }}</span>
+    <span class="kpi-note">Across member barangays</span>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-label">Approved harvests</span>
+    <span class="kpi-value tnum">{{ kpis.approved_harvests }}</span>
+    <span class="kpi-note">Included in analysis</span>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-label">Total volume</span>
+    <span class="kpi-value tnum">{{ kpis.total_volume_kg|floatformat:0 }}<span class="unit">kg</span></span>
+    <span class="kpi-note">Copra recorded this dataset</span>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-label">Average price</span>
+    <span class="kpi-value tnum">{{ kpis.avg_price|floatformat:2 }}<span class="unit">PHP/kg</span></span>
+    <span class="kpi-note">Weighted across buyers</span>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-label">Pending review</span>
+    <span class="kpi-value tnum">{{ kpis.pending }}</span>
+    <span class="kpi-note"><a class="text-accent" href="{% url 'collection:queue' %}">Open validation queue</a></span>
+  </div>
+  <div class="card kpi">
+    <span class="kpi-label">Next step</span>
+    <span class="kpi-value" style="font-size:19px;letter-spacing:-.02em">Add records</span>
+    <span class="kpi-note">Harvest, price, or a CSV import</span>
+  </div>
+</section>
 
-<div class="mt-6 flex flex-wrap gap-2 text-sm">
-  <a href="{% url 'collection:harvest_new' %}" class="rounded bg-[#1f4e79] px-3 py-2 text-white">Record harvest</a>
-  <a href="{% url 'collection:price_new' %}" class="rounded bg-[#0e6e5c] px-3 py-2 text-white">Record price</a>
-  <a href="{% url 'collection:import' %}" class="rounded bg-amber-600 px-3 py-2 text-white">Import CSV</a>
-</div>
+<section class="mt-4 grid gap-3 lg:grid-cols-2">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Monthly production</h2>
+        <p class="text-xs text-subtle">Approved harvest volume, kilograms</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:yield' %}">Yield analysis</a>
+    </div>
+    <div class="card-pad">
+      {% if production %}
+        <div class="chart-wrap"><canvas id="prodChart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="empty-title">No production yet</span>
+          <span class="empty-text">Record or import harvest data, then approve it in the validation queue.</span>
+          <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:harvest_new' %}">Record harvest</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Copra price</h2>
+        <p class="text-xs text-subtle">Monthly average, PHP per kilogram</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:prices' %}">Price trends</a>
+    </div>
+    <div class="card-pad">
+      {% if price %}
+        <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17l6-6 4 3 8-9"/></svg></span>
+          <span class="empty-title">No prices recorded</span>
+          <span class="empty-text">Add copra buying prices to see how they move through the year.</span>
+          <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:price_new' %}">Record price</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
 
 {{ production|json_script:"production" }}
 {{ price|json_script:"pricedata" }}
 <script>
-  const prod = JSON.parse(document.getElementById('production').textContent);
-  const price = JSON.parse(document.getElementById('pricedata').textContent);
-  new Chart(document.getElementById('prodChart'), {
-    type: 'bar',
-    data: { labels: prod.map(r => r.month), datasets: [{ label: 'kg', data: prod.map(r => r.total_kg), backgroundColor: '#0e6e5c' }] },
-    options: { plugins: { legend: { display: false } } }
-  });
-  new Chart(document.getElementById('priceChart'), {
-    type: 'line',
-    data: { labels: price.map(r => r.month), datasets: [{ label: 'PHP/kg', data: price.map(r => r.avg_price), borderColor: '#1f4e79', backgroundColor: 'rgba(31,78,121,.15)', fill: true, tension: .3 }] },
-    options: { plugins: { legend: { display: false } } }
+  document.addEventListener("DOMContentLoaded", function () {
+    const prod = JSON.parse(document.getElementById("production").textContent);
+    const price = JSON.parse(document.getElementById("pricedata").textContent);
+    if (prod.length) {
+      cpChart("prodChart", {
+        type: "bar",
+        data: { labels: prod.map(r => r.month), datasets: [{ label: "kg", data: prod.map(r => r.total_kg) }] }
+      });
+    }
+    if (price.length) {
+      cpChart("priceChart", {
+        type: "line",
+        data: { labels: price.map(r => r.month), datasets: [{ label: "PHP/kg", data: price.map(r => r.avg_price), fill: true }] }
+      });
+    }
   });
 </script>
 {% endblock %}

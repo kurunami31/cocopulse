@@ -1,16 +1,74 @@
-{% extends "base.html" %}
-{% block title %}Login - CocoPulse Analytics{% endblock %}
-{% block content %}
-<div class="max-w-sm mx-auto bg-white rounded shadow p-6 mt-8">
-  <h1 class="text-xl font-bold mb-4"><i>CocoPulse</i> Analytics - Login</h1>
-  {% if form.errors %}<p class="text-red-600 text-sm mb-3">Invalid username or password.</p>{% endif %}
-  <form method="post">
-    {% csrf_token %}
-    <label class="block text-sm mb-1">Username</label>
-    <input name="username" class="w-full border rounded px-3 py-2 mb-3" autofocus>
-    <label class="block text-sm mb-1">Password</label>
-    <input type="password" name="password" class="w-full border rounded px-3 py-2 mb-4">
-    <button class="w-full rounded bg-[#1f4e79] text-white py-2">Sign in</button>
-  </form>
-</div>
-{% endblock %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · CocoPulse Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  <style>
+    .auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+    .auth-panel { width: 100%; max-width: 400px; }
+    .auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); overflow: hidden; }
+    .auth-top { padding: 26px 26px 20px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+    .auth-body { padding: 22px 26px 26px; }
+    .hint { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 18px; }
+    .hint code { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: var(--surface-3); border-radius: 6px; padding: 3px 7px; display: block; }
+  </style>
+</head>
+<body>
+  <main class="auth">
+    <div class="auth-panel animate-in">
+      <div class="flex items-center gap-2 mb-4 px-1">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 32 32" fill="none">
+            <path d="M3 18.2h5.1l2.4-7.6 3.6 14.2 3.6-9.6 2.1 4.8h8.2" stroke="#e6f1ec" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name"><em>CocoPulse</em> Analytics</span>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-top">
+          <h1 class="h1" style="font-size:21px">Sign in</h1>
+          <p class="text-sm text-muted mt-1">Coconut yield and price analytics for Mati City cooperatives.</p>
+        </div>
+        <div class="auth-body">
+          {% if form.errors %}
+            <div class="toast" style="background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent)">
+              <span>Username or password is incorrect. Try again.</span>
+            </div>
+          {% endif %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="field">
+              <label class="label" for="id_username">Username</label>
+              <input id="id_username" name="username" autocomplete="username" autofocus required>
+            </div>
+            <div class="field">
+              <label class="label" for="id_password">Password</label>
+              <input id="id_password" type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button class="btn btn-primary w-full mt-1">Sign in</button>
+          </form>
+
+          <div class="hint">
+            <code>admin / admin123</code>
+            <code>officer / officer123</code>
+            <code>agency / agency123</code>
+            <code>demo accounts</code>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs text-subtle mt-4 text-center">Data handled under the Data Privacy Act of 2012 (RA 10173).</p>
+    </div>
+  </main>
+</body>
+</html>

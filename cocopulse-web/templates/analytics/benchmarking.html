@@ -1,23 +1,47 @@
 {% extends "base.html" %}
-{% block title %}Benchmarking{% endblock %}
+{% block title %}Benchmarking · CocoPulse Analytics{% endblock %}
+{% block crumb %}Insights{% endblock %}
+{% block pagetitle %}Benchmarking{% endblock %}
+
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Farm Benchmarking</h1>
-<div class="bg-white rounded shadow p-4">
-  <table class="w-full text-sm">
-    <thead><tr class="text-left text-slate-500"><th class="py-1">Farm</th><th>Area (ha)</th><th>Total (kg)</th><th>Yield per ha</th><th>Percentile</th></tr></thead>
-    <tbody>
-    {% for r in rows %}
-      <tr class="border-t">
-        <td class="py-1">Farm {{ r.farm_id }}</td>
-        <td>{{ r.area_ha|floatformat:2 }}</td>
-        <td>{{ r.total_kg|floatformat:0 }}</td>
-        <td>{{ r.yield_per_ha|floatformat:2 }}</td>
-        <td>{{ r.percentile }}%</td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="5" class="py-2 text-slate-400">No approved harvest records yet.</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="card overflow-hidden">
+  <div class="card-head">
+    <div>
+      <h2 class="h2">Farm performance</h2>
+      <p class="text-xs text-subtle">Each farm ranked against every other farm by yield per hectare</p>
+    </div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr><th>Farm</th><th class="num">Area (ha)</th><th class="num">Total (kg)</th><th class="num">Yield per ha</th><th>Percentile</th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td class="font-medium">Farm {{ r.farm_id }}</td>
+          <td class="num">{{ r.area_ha|floatformat:2 }}</td>
+          <td class="num">{{ r.total_kg|floatformat:0 }}</td>
+          <td class="num">{{ r.yield_per_ha|floatformat:2 }}</td>
+          <td>
+            <div class="flex items-center gap-3">
+              <span class="bar flex-1" style="max-width:120px"><i style="width: {{ r.percentile }}%"></i></span>
+              <span class="tnum text-xs text-muted">{{ r.percentile }}%</span>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">
+          <div class="empty">
+            <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span>
+            <span class="empty-title">No farms to compare</span>
+            <span class="empty-text">Benchmarking needs approved harvest records from at least two farms.</span>
+            <a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:queue' %}">Open validation queue</a>
+          </div>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

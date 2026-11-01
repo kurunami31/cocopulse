@@ -1,16 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Import Records{% endblock %}
+{% block title %}Import records · CocoPulse Analytics{% endblock %}
+{% block crumb %}Collect{% endblock %}
+{% block pagetitle %}Import harvest records{% endblock %}
+
 {% block content %}
-<div class="max-w-xl bg-white rounded shadow p-6">
-  <h1 class="text-xl font-bold mb-2">Import Harvest Records (CSV)</h1>
-  <p class="text-sm text-slate-600 mb-3">The file must have these column headers:</p>
-  <pre class="bg-slate-100 rounded p-3 text-xs mb-4">farm_id,date,volume_kg,variety
-1,2026-01-15,420.5,Mature</pre>
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    <input type="file" name="file" accept=".csv" class="mb-4">
-    <button class="rounded bg-amber-600 text-white px-4 py-2">Upload and import</button>
-  </form>
-  <p class="text-xs text-slate-500 mt-3">Imported records enter the validation queue as pending.</p>
+<div class="grid gap-4 lg:grid-cols-[minmax(0,560px)_1fr]">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Upload a CSV</h2>
+        <p class="text-xs text-subtle">Imported rows enter the validation queue as pending.</p>
+      </div>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="card-pad">
+      {% csrf_token %}
+      <label class="file-drop block cursor-pointer">
+        <input type="file" name="file" accept=".csv" class="mx-auto mb-3">
+        <span class="block text-sm font-medium">Choose a .csv file</span>
+        <span class="block text-xs text-subtle mt-1">Comma-separated, UTF-8</span>
+      </label>
+      <div class="flex items-center gap-2 mt-4">
+        <button class="btn btn-primary">Import records</button>
+        <a class="btn btn-ghost" href="{% url 'collection:queue' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card h-fit">
+    <div class="card-head"><h2 class="h2">Expected columns</h2></div>
+    <div class="card-pad">
+      <pre class="mono text-xs p-3 rounded-lg overflow-x-auto" style="background: var(--surface-2); border: 1px solid var(--line)">farm_id,date,volume_kg,variety
+1,2026-01-15,420.5,Mature
+2,2026-01-15,318.0,Mature
+3,2026-01-16,505.2,Young</pre>
+      <p class="text-xs text-subtle mt-3 pretty">farm_id must match an existing farm. Rows that fail validation are skipped and reported in the summary.</p>
+    </div>
+  </div>
 </div>
 {% endblock %}

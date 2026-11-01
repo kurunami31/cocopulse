@@ -1,21 +1,47 @@
 {% extends "base.html" %}
-{% block title %}{{ title }}{% endblock %}
+{% block title %}{{ title }} · CocoPulse Analytics{% endblock %}
+{% block crumb %}Collect{% endblock %}
+{% block pagetitle %}{{ title }}{% endblock %}
+
 {% block content %}
-<div class="max-w-xl bg-white rounded shadow p-6">
-  <h1 class="text-xl font-bold mb-4">{{ title }}</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% for field in form %}
-      <label class="block text-sm mb-1">{{ field.label }}</label>
-      {{ field }}
-      {% if field.errors %}<p class="text-red-600 text-xs mb-2">{{ field.errors|striptags }}</p>{% endif %}
-      <div class="mb-3"></div>
-    {% endfor %}
-    <button class="rounded bg-[#1f4e79] text-white px-4 py-2">Save</button>
-    <a href="{% url 'collection:queue' %}" class="ml-2 text-sm underline">Go to validation queue</a>
-  </form>
+<div class="grid gap-4 lg:grid-cols-[minmax(0,560px)_1fr]">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">{{ title }}</h2>
+        <p class="text-xs text-subtle">Saved records enter the validation queue as pending.</p>
+      </div>
+    </div>
+    <form method="post" class="card-pad">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<span class="error-text">{{ field.errors|striptags }}</span>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="flex items-center gap-2 pt-1">
+        <button class="btn btn-primary">Save record</button>
+        <a class="btn btn-ghost" href="{% url 'collection:queue' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card h-fit">
+    <div class="card-head"><h2 class="h2">How this is used</h2></div>
+    <div class="card-pad text-sm text-muted">
+      <p class="pretty">Records are stored against the cooperative and farm, then held for review. Nothing enters the
+      analytics until a record is approved, so a single wrong entry never distorts a report.</p>
+      <div class="divider my-3"></div>
+      <p class="eyebrow mb-2">Flow</p>
+      <ol class="text-sm space-y-2">
+        <li>1 — Encode or import the record</li>
+        <li>2 — Reviewer approves or rejects it</li>
+        <li>3 — Analytics and reports update</li>
+      </ol>
+    </div>
+  </div>
 </div>
-<style>
-  input, select, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: .375rem; padding: .5rem .75rem; }
-</style>
 {% endblock %}
