@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About · CocoPulse Analytics{% endblock %}
+{% block crumb %}System{% endblock %}
+{% block pagetitle %}About this project{% endblock %}
+
+{% block content %}
+<section class="card card-pad about-hero" data-spotlight data-reveal="0">
+  <img src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+  <div>
+    <h2 class="h1" style="font-size:22px">Coconut yield and price analytics for Mati City</h2>
+    <p class="about-lede mt-2 pretty">
+      CocoPulse Analytics measures coconut farm performance and copra prices for the
+      coconut-growing community of Davao Oriental. It records yield, tree condition,
+      weather and selling prices, then returns the findings to cooperatives and
+      agencies as reports, text-message advisories and a dashboard — so farmers
+      negotiate with knowledge instead of guessing.
+    </p>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-primary btn-sm" href="{% url 'analytics:dashboard' %}" data-magnetic>Open dashboard</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:queue' %}">Validation queue</a>
+    </div>
+  </div>
+</section>
+
+<section class="card mt-4" data-reveal="1">
+  <div class="card-head"><h2 class="h2">Project facts</h2></div>
+  <div class="card-pad">
+    <div class="fact-grid">
+      {% for label, value in facts %}
+        <div>
+          <div class="fact-label">{{ label }}</div>
+          <div class="fact-value">{{ value }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mt-4">
+  <h2 class="h2 mb-3">The team</h2>
+  <div class="team-grid">
+    {% for m in team %}
+      <article class="card team-card" data-spotlight data-tilt data-reveal="{{ forloop.counter0 }}">
+        <img class="team-photo" src="{% static m.photo %}" alt="Portrait of {{ m.name }}">
+        <div class="card-pad">
+          <div class="team-name">{{ m.name }}</div>
+          <div class="team-role">{{ m.role }}</div>
+          <div class="team-focus">{{ m.focus }}</div>
+          <p class="team-bio pretty">{{ m.bio }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card mt-4" data-reveal="2">
+  <div class="card-head">
+    <div>
+      <h2 class="h2">How the service works</h2>
+      <p class="text-xs text-subtle">Five stages, from the farm record to the agency report</p>
+    </div>
+  </div>
+  <div class="card-pad">
+    <div class="stage-list">
+      {% for title, text in stages %}
+        <div class="stage-row">
+          <span class="stage-num">{{ forloop.counter }}</span>
+          <span>
+            <span class="stage-title">{{ title }}</span>
+            <span class="stage-text pretty">{{ text }}</span>
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="card mt-4" data-reveal="3">
+  <div class="card-head"><h2 class="h2">Data privacy</h2></div>
+  <div class="card-pad">
+    <p class="text-muted pretty" style="max-width:72ch">
+      The system handles farm production and income records, which are sensitive. Individual farm
+      records stay confidential and results are reported only in aggregate form, so no single
+      farmer can be identified from a published report. Cooperative staff are given access only
+      to their own cooperative, and every import, edit and export is written to an audit log.
+      Handling follows the Data Privacy Act of 2012 (RA 10173).
+    </p>
+  </div>
+</section>
+{% endblock %}

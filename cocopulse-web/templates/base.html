@@ -24,13 +24,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=7">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="{% static 'js/charts.js' %}?v=5" defer></script>
-  <script src="{% static 'js/effects.js' %}?v=5" defer></script>
-  <script src="{% static 'js/motion.js' %}?v=5" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=5" defer></script>
+  <script src="{% static 'js/charts.js' %}?v=7" defer></script>
+  <script src="{% static 'js/effects.js' %}?v=7" defer></script>
+  <script src="{% static 'js/motion.js' %}?v=7" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=7" defer></script>
 </head>
 <body class="h-full">
 <div class="aurora" aria-hidden="true"></div>
@@ -42,11 +42,10 @@
 
 <aside class="sidebar" data-sidebar aria-label="Main navigation">
   <div class="ws">
-    <button class="ws-btn" type="button" data-ws>
+    <div class="ws-brand">
       <span class="ws-logo"><img src="{% static 'img/icon.png' %}" alt=""></span>
       <span class="ws-name"><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></span>
-      <svg class="ws-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </button>
+    </div>
     <button class="icon-btn" data-collapse aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/><path d="M6 12h1.5"/></svg>
     </button>
@@ -144,6 +143,7 @@
   </nav>
 
   <div class="side-links">
+    <a class="{% if path == '/about/' %}is-active{% endif %}" href="{% url 'about' %}">About</a>
     <a href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener">Documentation</a>
     <a href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener">Report an issue</a>
   </div>

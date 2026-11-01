@@ -8,7 +8,7 @@
 
 {% block content %}
 <div class="stack">
-  <div class="card">
+  <div class="card" data-spotlight data-reveal="0">
     <div class="card-head">
       <div>
         <h2 class="h2">Copra price over time</h2>
@@ -29,14 +29,14 @@
     </div>
   </div>
 
-  <div class="card overflow-hidden">
+  <div class="card overflow-hidden" data-spotlight data-reveal="1">
     <div class="card-head">
       <div>
         <h2 class="h2">Average price by buyer</h2>
         <p class="text-xs text-subtle">Who pays what, across all approved records</p>
       </div>
     </div>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto ledger ledger-short">
       <table class="table">
         <thead><tr><th>Buyer</th><th class="num">Average (PHP/kg)</th><th class="num">Records</th></tr></thead>
         <tbody>

@@ -11,14 +11,15 @@
 <p class="lede mb-4">Only approved records reach the analytics. Approving or rejecting is reversible from the admin.</p>
 
 <div class="stack">
-  <div class="card overflow-hidden">
+  <div class="card overflow-hidden" data-spotlight data-reveal="0">
     <div class="card-head">
       <div>
         <h2 class="h2">Harvest records</h2>
         <p class="text-xs text-subtle">{{ harvests|length }} awaiting review</p>
       </div>
+      <div class="ledger-meta"><span class="ledger-count tnum">{{ harvests|length }}</span> in queue</div>
     </div>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto ledger">
       <table class="table">
         <thead><tr><th>Farm</th><th>Date</th><th class="num">Volume (kg)</th><th>Variety</th><th></th></tr></thead>
         <tbody>
@@ -53,14 +54,15 @@
     </div>
   </div>
 
-  <div class="card overflow-hidden">
+  <div class="card overflow-hidden" data-spotlight data-reveal="1">
     <div class="card-head">
       <div>
         <h2 class="h2">Price records</h2>
         <p class="text-xs text-subtle">{{ prices|length }} awaiting review</p>
       </div>
+      <div class="ledger-meta"><span class="ledger-count tnum">{{ prices|length }}</span> in queue</div>
     </div>
-    <div class="overflow-x-auto">
+    <div class="overflow-x-auto ledger">
       <table class="table">
         <thead><tr><th>Cooperative</th><th>Date</th><th>Grade</th><th class="num">PHP/kg</th><th>Buyer</th><th></th></tr></thead>
         <tbody>

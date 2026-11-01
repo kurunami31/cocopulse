@@ -3,3 +3,68 @@ from django.shortcuts import render
 
 def custom_404(request, exception=None):
     return render(request, "404.html", status=404)
+
+
+TEAM = [
+    {
+        "slug": "christopher",
+        "photo": "img/team/christopher.jpg",
+        "name": "Christopher Lyod B. Mercado",
+        "role": "Head / Lead Project Developer",
+        "focus": "Architecture · Backend · Analytics",
+        "bio": (
+            "Leads the project end to end. Designed the CocoPulse service model and the "
+            "five-stage data pipeline, built the Django application, the analytics engine "
+            "and the reporting layer, and holds the technical decisions across the stack."
+        ),
+    },
+    {
+        "slug": "kenth",
+        "photo": "img/team/kenth.jpg",
+        "name": "Kenth Justine B. Sumalinab",
+        "role": "Assistant Developer & Researcher",
+        "focus": "Modules · Data gathering · Validation",
+        "bio": (
+            "Supports development across the registry, collection and reporting modules. "
+            "Leads the literature review and field data gathering for the coconut and copra "
+            "context of Mati City, and helps validate the analytics against real records."
+        ),
+    },
+    {
+        "slug": "maria",
+        "photo": "img/team/maria.jpg",
+        "name": "Maria Stefani Celine A. Dela Salde",
+        "role": "UI/UX, Tester & Researcher",
+        "focus": "Design system · Testing · Privacy",
+        "bio": (
+            "Owns the interface design and usability of the system, from the design system "
+            "and navigation to the mobile experience. Runs testing and validation across "
+            "light and dark themes, and researches farmer data practices and privacy."
+        ),
+    },
+]
+
+FACTS = [
+    ("Institution", "Davao Oriental State University"),
+    ("Program", "BS Information Technology — major in Business Analytics"),
+    ("Course", "ITP 131 · Networking 2"),
+    ("Location", "Mati City, Davao Oriental"),
+    ("Stack", "Django · pandas · SQLite · Chart.js · GSAP"),
+    ("Privacy", "Data Privacy Act of 2012 (RA 10173)"),
+]
+
+STAGES = [
+    ("Farm and yield data collection", "Cooperative staff record harvest volumes, tree condition and selling prices through mobile forms."),
+    ("Data cleaning and consolidation", "Records are standardised and stored in a single database so barangays can be compared."),
+    ("Yield and price analysis", "Yield per hectare, seasonal production and price movement are computed with pandas."),
+    ("Advisory and benchmarking", "Farmers receive selling advice and see how their yields compare with neighbouring farms."),
+    ("Reporting and dashboard", "Reports and dashboards go to cooperatives, processors and agencies."),
+]
+
+
+def about(request):
+    return render(
+        request,
+        "about.html",
+        {"team": TEAM, "facts": FACTS, "stages": STAGES},
+    )
