@@ -1,0 +1,8 @@
+[] Make a landing/welcome page
+[] Move the documentation & report an issue to the about page
+[] Make changes on the footer
+[] Add more features later on for the development
+[] Add real-time function tracer of the market for the coconut and copra yields
+[] Test
+[] Find bugs & fix it
+[] Review changes

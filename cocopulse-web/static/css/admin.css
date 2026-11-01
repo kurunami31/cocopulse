@@ -14,7 +14,7 @@ html[data-theme="light"] {
   --cp-line-strong: #d6d2c8;
   --cp-ink: #191815;
   --cp-muted: #6d685f;
-  --cp-subtle: #9d9789;
+  --cp-subtle: #6e6960;
   --cp-accent: #1d6f52;
   --cp-accent-hover: #175c44;
   --cp-accent-soft: #e6f1ec;
@@ -34,7 +34,7 @@ html[data-theme="dark"] {
   --cp-line-strong: #3b3832;
   --cp-ink: #efece6;
   --cp-muted: #a09a8e;
-  --cp-subtle: #78726a;
+  --cp-subtle: #9a9489;
   --cp-accent: #58c39a;
   --cp-accent-hover: #6fd2ac;
   --cp-accent-soft: #15302a;
@@ -48,7 +48,7 @@ html[data-theme="dark"] {
   html[data-theme="auto"] {
     --cp-bg: #100f0e; --cp-surface: #191816; --cp-surface-2: #1f1e1b; --cp-surface-3: #262420;
     --cp-line: #2d2b26; --cp-line-strong: #3b3832; --cp-ink: #efece6; --cp-muted: #a09a8e;
-    --cp-subtle: #78726a; --cp-accent: #58c39a; --cp-accent-hover: #6fd2ac;
+    --cp-subtle: #9a9489; --cp-accent: #58c39a; --cp-accent-hover: #6fd2ac;
     --cp-accent-soft: #15302a; --cp-accent-ink: #d5f3e7; --cp-danger: #e28d82; --cp-warn: #d7a748;
     --cp-shadow: 0 1px 2px rgba(0, 0, 0, .5);
   }
@@ -217,7 +217,7 @@ fieldset.module { padding: 6px 0 12px; }
 #changelist table thead th,
 table thead th {
   background: var(--cp-surface);
-  color: var(--cp-subtle);
+  color: var(--cp-muted);
   font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
   border: 0;
   border-bottom: 1px solid var(--cp-line);
