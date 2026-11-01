@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Validation Queue{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-1">Validation Queue</h1>
+<p class="text-sm text-slate-500 mb-4">Approve records to include them in analytics and reports.</p>
+
+<div class="bg-white rounded shadow p-4 mb-6">
+  <h2 class="font-semibold mb-2">Pending Harvest Records</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500"><th class="py-1">Farm</th><th>Date</th><th>Volume (kg)</th><th>Variety</th><th></th></tr></thead>
+    <tbody>
+    {% for r in harvests %}
+      <tr class="border-t">
+        <td class="py-1">{{ r.farm }}</td><td>{{ r.date }}</td><td>{{ r.volume_kg }}</td><td>{{ r.variety }}</td>
+        <td class="text-right">
+          <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'approved' %}" class="inline">{% csrf_token %}<button class="text-emerald-700 underline">Approve</button></form>
+          <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'rejected' %}" class="inline ml-2">{% csrf_token %}<button class="text-red-600 underline">Reject</button></form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="py-2 text-slate-400">No pending harvest records.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="bg-white rounded shadow p-4">
+  <h2 class="font-semibold mb-2">Pending Price Records</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500"><th class="py-1">Cooperative</th><th>Date</th><th>Grade</th><th>PHP/kg</th><th></th></tr></thead>
+    <tbody>
+    {% for r in prices %}
+      <tr class="border-t">
+        <td class="py-1">{{ r.cooperative }}</td><td>{{ r.date }}</td><td>{{ r.grade }}</td><td>{{ r.price_per_kg }}</td>
+        <td class="text-right">
+          <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'approved' %}" class="inline">{% csrf_token %}<button class="text-emerald-700 underline">Approve</button></form>
+          <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'rejected' %}" class="inline ml-2">{% csrf_token %}<button class="text-red-600 underline">Reject</button></form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="py-2 text-slate-400">No pending price records.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

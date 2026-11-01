@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Advisories{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold">Advisories</h1>
+  <a href="{% url 'collection:advisory_new' %}" class="rounded bg-[#1f4e79] text-white px-3 py-2 text-sm">Compose advisory</a>
+</div>
+<div class="bg-white rounded shadow p-4">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500"><th class="py-1">Cooperative</th><th>Channel</th><th>Status</th><th>Message</th></tr></thead>
+    <tbody>
+    {% for a in advisories %}
+      <tr class="border-t align-top">
+        <td class="py-1">{{ a.cooperative }}</td><td>{{ a.channel }}</td><td>{{ a.status }}</td>
+        <td class="text-slate-600">{{ a.message|truncatechars:120 }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="py-2 text-slate-400">No advisories yet. SMS dispatch is stubbed for the demo.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

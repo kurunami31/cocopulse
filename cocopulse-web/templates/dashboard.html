@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CocoPulse Analytics{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Dashboard</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Cooperatives</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.cooperatives }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Farmers</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.farmers }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Farms</div><div class="text-2xl font-bold text-[#1f4e79]">{{ kpis.farms }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Pending validation</div><div class="text-2xl font-bold text-amber-600">{{ kpis.pending }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Approved harvests</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.approved_harvests }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Total volume (kg)</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.total_volume_kg|floatformat:0 }}</div></div>
+  <div class="bg-white rounded shadow p-3"><div class="text-xs text-slate-500">Average price (PHP/kg)</div><div class="text-2xl font-bold text-emerald-700">{{ kpis.avg_price|floatformat:2 }}</div></div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded shadow p-4">
+    <h2 class="font-semibold mb-2">Monthly Production (kg)</h2>
+    <canvas id="prodChart" height="140"></canvas>
+  </div>
+  <div class="bg-white rounded shadow p-4">
+    <h2 class="font-semibold mb-2">Average Copra Price (PHP/kg)</h2>
+    <canvas id="priceChart" height="140"></canvas>
+  </div>
+</div>
+
+<div class="mt-6 flex flex-wrap gap-2 text-sm">
+  <a href="{% url 'collection:harvest_new' %}" class="rounded bg-[#1f4e79] px-3 py-2 text-white">Record harvest</a>
+  <a href="{% url 'collection:price_new' %}" class="rounded bg-[#0e6e5c] px-3 py-2 text-white">Record price</a>
+  <a href="{% url 'collection:import' %}" class="rounded bg-amber-600 px-3 py-2 text-white">Import CSV</a>
+</div>
+
+{{ production|json_script:"production" }}
+{{ price|json_script:"pricedata" }}
+<script>
+  const prod = JSON.parse(document.getElementById('production').textContent);
+  const price = JSON.parse(document.getElementById('pricedata').textContent);
+  new Chart(document.getElementById('prodChart'), {
+    type: 'bar',
+    data: { labels: prod.map(r => r.month), datasets: [{ label: 'kg', data: prod.map(r => r.total_kg), backgroundColor: '#0e6e5c' }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+  new Chart(document.getElementById('priceChart'), {
+    type: 'line',
+    data: { labels: price.map(r => r.month), datasets: [{ label: 'PHP/kg', data: price.map(r => r.avg_price), borderColor: '#1f4e79', backgroundColor: 'rgba(31,78,121,.15)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}

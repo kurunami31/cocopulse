@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Price Trends{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Copra Price Trends (PHP per kg)</h1>
+<div class="bg-white rounded shadow p-4 mb-6"><canvas id="chart" height="110"></canvas></div>
+<div class="bg-white rounded shadow p-4">
+  <h2 class="font-semibold mb-2">Average Price by Buyer</h2>
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500"><th class="py-1">Buyer</th><th>Average (PHP/kg)</th><th>Records</th></tr></thead>
+    <tbody>
+    {% for b in buyers %}
+      <tr class="border-t"><td class="py-1">{{ b.buyer }}</td><td>{{ b.avg_price|floatformat:2 }}</td><td>{{ b.records }}</td></tr>
+    {% empty %}
+      <tr><td colspan="3" class="py-2 text-slate-400">No approved price records yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ labels|json_script:"labels" }}{{ values|json_script:"values" }}
+<script>
+  const labels = JSON.parse(document.getElementById('labels').textContent);
+  const values = JSON.parse(document.getElementById('values').textContent);
+  new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'PHP/kg', data: values, borderColor: '#1f4e79', backgroundColor: 'rgba(31,78,121,.15)', fill: true, tension: .3 }] },
+    options: { plugins: { legend: { display: false } } }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="max-w-xl bg-white rounded shadow p-6">
+  <h1 class="text-xl font-bold mb-4">{{ title }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <label class="block text-sm mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<p class="text-red-600 text-xs mb-2">{{ field.errors|striptags }}</p>{% endif %}
+      <div class="mb-3"></div>
+    {% endfor %}
+    <button class="rounded bg-[#1f4e79] text-white px-4 py-2">Save</button>
+    <a href="{% url 'collection:queue' %}" class="ml-2 text-sm underline">Go to validation queue</a>
+  </form>
+</div>
+<style>
+  input, select, textarea { width: 100%; border: 1px solid #cbd5e1; border-radius: .375rem; padding: .5rem .75rem; }
+</style>
+{% endblock %}

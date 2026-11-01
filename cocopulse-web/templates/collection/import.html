@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Import Records{% endblock %}
+{% block content %}
+<div class="max-w-xl bg-white rounded shadow p-6">
+  <h1 class="text-xl font-bold mb-2">Import Harvest Records (CSV)</h1>
+  <p class="text-sm text-slate-600 mb-3">The file must have these column headers:</p>
+  <pre class="bg-slate-100 rounded p-3 text-xs mb-4">farm_id,date,volume_kg,variety
+1,2026-01-15,420.5,Mature</pre>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="file" accept=".csv" class="mb-4">
+    <button class="rounded bg-amber-600 text-white px-4 py-2">Upload and import</button>
+  </form>
+  <p class="text-xs text-slate-500 mt-3">Imported records enter the validation queue as pending.</p>
+</div>
+{% endblock %}

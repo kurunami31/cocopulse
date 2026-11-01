@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CocoPulse Analytics{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<nav class="bg-[#1f4e79] text-white">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <a href="{% url 'analytics:dashboard' %}" class="font-bold text-lg"><i>CocoPulse</i> Analytics</a>
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <a href="{% url 'analytics:dashboard' %}" class="hover:underline">Dashboard</a>
+      <a href="{% url 'analytics:yield' %}" class="hover:underline">Yield</a>
+      <a href="{% url 'analytics:prices' %}" class="hover:underline">Prices</a>
+      <a href="{% url 'analytics:benchmarking' %}" class="hover:underline">Benchmarking</a>
+      <a href="{% url 'collection:queue' %}" class="hover:underline">Validation</a>
+      <a href="{% url 'collection:advisories' %}" class="hover:underline">Advisories</a>
+      <a href="{% url 'reports:list' %}" class="hover:underline">Reports</a>
+      {% if user.is_authenticated %}
+        <a href="/admin/" class="hover:underline">Admin</a>
+        <form action="{% url 'logout' %}" method="post" class="inline">
+          {% csrf_token %}<button class="hover:underline">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="hover:underline">Login</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+<main class="max-w-6xl mx-auto px-4 py-6">
+  {% if messages %}
+    {% for m in messages %}
+      <div class="mb-3 rounded border border-emerald-300 bg-emerald-100 px-3 py-2 text-sm">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

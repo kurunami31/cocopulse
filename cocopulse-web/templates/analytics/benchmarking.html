@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Benchmarking{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Farm Benchmarking</h1>
+<div class="bg-white rounded shadow p-4">
+  <table class="w-full text-sm">
+    <thead><tr class="text-left text-slate-500"><th class="py-1">Farm</th><th>Area (ha)</th><th>Total (kg)</th><th>Yield per ha</th><th>Percentile</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="border-t">
+        <td class="py-1">Farm {{ r.farm_id }}</td>
+        <td>{{ r.area_ha|floatformat:2 }}</td>
+        <td>{{ r.total_kg|floatformat:0 }}</td>
+        <td>{{ r.yield_per_ha|floatformat:2 }}</td>
+        <td>{{ r.percentile }}%</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="py-2 text-slate-400">No approved harvest records yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

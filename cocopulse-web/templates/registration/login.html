@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login - CocoPulse Analytics{% endblock %}
+{% block content %}
+<div class="max-w-sm mx-auto bg-white rounded shadow p-6 mt-8">
+  <h1 class="text-xl font-bold mb-4"><i>CocoPulse</i> Analytics - Login</h1>
+  {% if form.errors %}<p class="text-red-600 text-sm mb-3">Invalid username or password.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <label class="block text-sm mb-1">Username</label>
+    <input name="username" class="w-full border rounded px-3 py-2 mb-3" autofocus>
+    <label class="block text-sm mb-1">Password</label>
+    <input type="password" name="password" class="w-full border rounded px-3 py-2 mb-4">
+    <button class="w-full rounded bg-[#1f4e79] text-white py-2">Sign in</button>
+  </form>
+</div>
+{% endblock %}
