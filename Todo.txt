@@ -6,3 +6,5 @@
 [] Test
 [] Find bugs & fix it
 [] Review changes
+[] Admin page fixing and editing (long list -> ledger scroll)
+

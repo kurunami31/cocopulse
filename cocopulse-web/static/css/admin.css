@@ -394,6 +394,34 @@ ul.messagelist li.error { background: var(--message-error-bg); color: var(--cp-d
 }
 #user-tools button:hover, #logout-form button:hover { color: var(--cp-accent) !important; text-decoration: underline; }
 
+/* The module caption text and the sortable column headers are ANCHORS, and Django
+   styles those anchors directly (with a variable that lands on our --primary-fg,
+   i.e. near-black on a dark surface). Styling the parent was never enough, so the
+   anchors are targeted here. */
+.module caption a:link, .module caption a:visited,
+.module h2 a:link, .module h2 a:visited,
+.inline-group h2 a:link, .inline-group h2 a:visited {
+  color: var(--cp-muted) !important;
+  opacity: 1 !important;
+}
+.module caption a:hover, .module h2 a:hover { color: var(--cp-ink) !important; }
+
+#result_list thead th a:link, #result_list thead th a:visited,
+#result_list thead th .text a,
+table thead th a:link, table thead th a:visited,
+table thead th .text a {
+  color: var(--cp-muted) !important;
+  opacity: 1 !important;
+}
+#result_list thead th a:hover, table thead th a:hover,
+table thead th .text a:hover { color: var(--cp-accent) !important; }
+
+/* the active sort column should stand out, not fade */
+#result_list thead th.sorted a:link, #result_list thead th.sorted a:visited,
+table thead th.sorted a:link, table thead th.sorted a:visited,
+table thead th.sorted .text,
+#result_list thead th.sorted .text { color: var(--cp-ink) !important; }
+
 /* module rows: clearer link targets and row rhythm */
 .module td a:link, .module td a:visited { color: var(--cp-accent); }
 .module td a:hover { color: var(--cp-accent-hover); }
