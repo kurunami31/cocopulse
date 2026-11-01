@@ -4,38 +4,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f2">
   <title>Sign in · CocoPulse Analytics</title>
-  <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("cocopulse-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/effects.js' %}" defer></script>
   <script src="{% static 'js/theme.js' %}" defer></script>
   <style>
-    .auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
-    .auth-panel { width: 100%; max-width: 400px; }
+    .auth { min-height: 100dvh; display: grid; place-items: center; padding: 26px; }
+    .auth-panel { width: 100%; max-width: 410px; position: relative; z-index: 1; }
+    .auth-logo { height: 42px; width: auto; display: block; margin: 0 auto 18px; }
     .auth-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-pop); overflow: hidden; }
-    .auth-top { padding: 26px 26px 20px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
-    .auth-body { padding: 22px 26px 26px; }
+    .auth-top { padding: 24px 26px 18px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+    .auth-body { padding: 20px 26px 24px; }
     .hint { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 18px; }
-    .hint code { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: var(--surface-3); border-radius: 6px; padding: 3px 7px; display: block; }
+    .hint code { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--muted); background: var(--surface-3); border-radius: 6px; padding: 4px 8px; display: block; }
   </style>
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"></div>
   <main class="auth">
     <div class="auth-panel animate-in">
-      <div class="flex items-center gap-2 mb-4 px-1">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="17" height="17" viewBox="0 0 32 32" fill="none">
-            <path d="M3 18.2h5.1l2.4-7.6 3.6 14.2 3.6-9.6 2.1 4.8h8.2" stroke="#e6f1ec" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span class="brand-name"><em>CocoPulse</em> Analytics</span>
-      </div>
+      <img class="auth-logo" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
 
-      <div class="auth-card">
+      <div class="auth-card" data-spotlight data-tilt>
         <div class="auth-top">
-          <h1 class="h1" style="font-size:21px">Sign in</h1>
+          <h1 class="h1" style="font-size:20px">Sign in</h1>
           <p class="text-sm text-muted mt-1">Coconut yield and price analytics for Mati City cooperatives.</p>
         </div>
         <div class="auth-body">
@@ -55,7 +63,7 @@
               <input id="id_password" type="password" name="password" autocomplete="current-password" required>
             </div>
             <input type="hidden" name="next" value="{{ next }}">
-            <button class="btn btn-primary w-full mt-1">Sign in</button>
+            <button class="btn btn-primary w-full mt-1" data-magnetic>Sign in</button>
           </form>
 
           <div class="hint">
