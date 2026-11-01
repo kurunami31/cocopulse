@@ -36,7 +36,7 @@
   --ring: 0 0 0 2px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
   --ease: cubic-bezier(.22, .61, .36, 1);
   --side-w: 268px;
-  --side-rail: 76px;
+  --side-rail: 84px;
 }
 
 .dark {
@@ -519,15 +519,16 @@ html.gsap-ready [data-reveal] { opacity: 0; }
   html.sidebar-collapsed .nav-group-items { max-height: 0 !important; opacity: 0 !important; }
   html.sidebar-collapsed .nav-link,
   html.sidebar-collapsed .nav-group-btn { justify-content: center; padding-left: 0; padding-right: 0; gap: 0; }
-  /* Rail: stack the brand mark above the expand control so the logo stays
-     visible and centred. Nothing fights for the 76px width any more, so the
-     logo can no longer be pushed out to the left. */
+  /* Rail: keep the logo and the collapse button on one row, exactly like the
+     expanded state. The rail is 84px so the pair fits without the flex layout
+     shrinking or pushing the logo out to the left. */
   html.sidebar-collapsed .ws {
-    flex-direction: column; align-items: center;
-    gap: 8px; padding: 12px 0 6px;
+    flex-direction: row; align-items: center; justify-content: center;
+    gap: 7px; padding: 10px 0 4px;
   }
   html.sidebar-collapsed .ws-brand { flex: 0 0 auto; justify-content: center; padding: 0; }
   html.sidebar-collapsed .ws-name { display: none; }
+  html.sidebar-collapsed .ws .icon-btn { flex: 0 0 auto; width: 30px; height: 30px; }
   html.sidebar-collapsed .sidebar .nav { padding-top: 4px; }
   html.sidebar-collapsed .user-chip { justify-content: center; }
   html.sidebar-collapsed .user-chip .chev { display: none; }
