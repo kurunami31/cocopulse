@@ -151,6 +151,10 @@ input[type="file"] { max-width: 100%; }
 
 
 /* search */
+/* The rail collapses on desktop only; in the phone drawer the close button is
+   the affordance, and a second icon that does nothing is another tab stop. */
+@media (max-width: 1023px) { .sidebar [data-collapse] { display: none; } }
+
 .side-search { position: relative; margin: 6px 12px 8px; }
 .side-search .ic { position: absolute; left: 9px; top: 50%; translate: 0 -50%; color: var(--subtle); pointer-events: none; }
 .side-search input {

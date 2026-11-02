@@ -34,6 +34,9 @@
   Escape/scrim close restores the page. Desktop sidebar unchanged at 1280.
 - About hero: measured at 375/960/1152 in both themes — the mark block is centred on the copy
   column at desktop and stacks under it on phones, no overflow, both hero links hit-test clean.
+- About hero glass plate: the wordmark card is now frosted glass — checked at 1152 and 375 in
+  both themes, 0 overflow (375 scrollWidth 365), the wordmark stays crisp over the tint, the
+  caption stays legible, and both hero links still hit-test clean.
 - PDF export: both documents fetched as `officer` (Badas), `officer2` (Dahican) and `admin`
   (citywide) and parsed back with pypdf — one page each, `Page 1 of 1`, the cooperative's name
   in the masthead, and the totals matching the dashboard (26,921 / 40,829 / 108,791 kg). The
@@ -50,6 +53,12 @@ the modal-free flows.
 
 ## Done
 
+- [x] **About hero glass card** — the wordmark now sits on a frosted pane instead of a flat
+      tinted plate: a translucent gradient, ackdrop-filter: blur(18px) saturate(150%), a
+      hairline highlight along the top edge, and a blurred green bloom behind it so the blur
+      has something to refract. Dark mode gets its own pane and bloom; browsers without
+      ackdrop-filter fall back to an opaque tint that keeps the logo legible. The caption
+      is raised above the bloom so it never paints over the labels.
 - [x] **PDF report export** — the two reports now come as a printable A4 PDF built with
       ReportLab, not just a spreadsheet: a masthead, scope and provenance, three headline
       figures, the farm or month table, and buyer averages padded with the month-on-month

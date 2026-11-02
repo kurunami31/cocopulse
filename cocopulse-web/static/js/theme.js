@@ -153,9 +153,40 @@
 
   /* ---------------- mobile drawer ---------------- */
   var sidebar = document.querySelector("[data-sidebar]");
+  var drawerReturnFocus = null;
+
+  function drawerFocusables() {
+    if (!sidebar) return [];
+    return Array.prototype.filter.call(
+      sidebar.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ),
+      function (el) { return el.offsetParent !== null; }
+    );
+  }
+
+  // The drawer covers the page, so the page must stop taking focus while it is
+  // open: otherwise Tab walks into links hidden behind the scrim and a screen
+  // reader reads the dashboard underneath the menu.
+  function setPageInert(on) {
+    var shell = sidebar && sidebar.parentElement;
+    if (!shell) return;
+    Array.prototype.forEach.call(shell.children, function (el) {
+      if (el !== sidebar) el.inert = on;
+    });
+    var bar = document.querySelector(".mobilebar");
+    if (bar) bar.inert = on;
+  }
+
+  function setTriggers(open) {
+    document.querySelectorAll("[data-nav-open]").forEach(function (b) {
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
 
   function openDrawer() {
     if (!sidebar) return;
+    var wasOpen = sidebar.classList.contains("open");
     sidebar.classList.add("open");
     // freeze the page behind the drawer so a swipe scrolls the menu, not the page
     document.body.style.overflow = "hidden";
@@ -166,12 +197,30 @@
       s.addEventListener("click", closeDrawer);
       document.body.appendChild(s);
     }
+    setPageInert(true);
+    setTriggers(true);
+    if (!wasOpen) {
+      drawerReturnFocus = document.activeElement;
+      var first = drawerFocusables()[0];
+      // Move focus into the menu so the next Tab stays inside it. Not on a
+      // re-open (the bottom bar asks for a section), where focus is already in.
+      if (first) first.focus({ preventScroll: true });
+    }
   }
   function closeDrawer() {
+    var wasOpen = sidebar && sidebar.classList.contains("open");
     if (sidebar) sidebar.classList.remove("open");
     document.body.style.overflow = "";
     var s = document.querySelector("[data-scrim]");
     if (s) s.remove();
+    if (wasOpen) {
+      setPageInert(false);
+      setTriggers(false);
+      if (drawerReturnFocus && document.contains(drawerReturnFocus)) {
+        drawerReturnFocus.focus({ preventScroll: true });
+      }
+    }
+    drawerReturnFocus = null;
   }
 
   /* ---------------- global click ---------------- */
@@ -236,7 +285,28 @@
   });
 
   window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeDrawer(); hideFlyout(); }
+    if (e.key === "Escape") { closeDrawer(); hideFlyout(); return; }
+    // Keep Tab inside the open drawer; with the page inert, letting focus fall
+    // out would put it on the body and lose the user's place.
+    if (
+      e.key === "Tab" && sidebar && sidebar.classList.contains("open") &&
+      window.matchMedia("(max-width: 1023px)").matches
+    ) {
+      var items = drawerFocusables();
+      if (items.length) {
+        var first = items[0];
+        var last = items[items.length - 1];
+        var inside = sidebar.contains(document.activeElement);
+        if (e.shiftKey && (!inside || document.activeElement === first)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (!inside || document.activeElement === last)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (window.matchMedia("(min-width: 1024px)").matches) {

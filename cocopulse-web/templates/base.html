@@ -24,13 +24,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=28">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=29">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="{% static 'js/charts.js' %}?v=16" defer></script>
   <script src="{% static 'js/effects.js' %}?v=16" defer></script>
   <script src="{% static 'js/motion.js' %}?v=16" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=24" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=25" defer></script>
 </head>
 <body class="h-full">
 <div class="aurora" aria-hidden="true"></div>
@@ -40,7 +40,7 @@
 {% with path=request.path %}
 <div class="shell">
 
-<aside class="sidebar" data-sidebar aria-label="Main navigation">
+<aside class="sidebar" id="site-nav" data-sidebar aria-label="Main navigation">
   <div class="ws">
     <div class="ws-brand">
       <span class="ws-logo"><img src="{% static 'img/icon.png' %}" alt=""></span>
@@ -174,7 +174,7 @@
 
 <div class="flex min-h-dvh flex-col">
   <header class="topbar">
-    <button class="icon-btn lg:hidden" data-nav-open aria-label="Open navigation">
+    <button class="icon-btn lg:hidden" data-nav-open aria-label="Open navigation" aria-controls="site-nav" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <div class="min-w-0">
@@ -250,7 +250,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
     Output
   </button>
-  <button class="mb-item" type="button" data-nav-open>
+  <button class="mb-item" type="button" data-nav-open aria-controls="site-nav" aria-expanded="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     More
   </button>
