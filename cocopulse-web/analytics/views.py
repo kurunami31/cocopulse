@@ -1,5 +1,7 @@
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.http import require_GET
 
 from accounts.scoping import cooperative_for
 
@@ -16,8 +18,17 @@ def dashboard(request):
             "kpis": services.kpis(cooperative),
             "production": services.monthly_production(cooperative).to_dict("records"),
             "price": services.price_trends(cooperative).to_dict("records"),
+            "market": services.market_board(cooperative),
         },
     )
+
+
+@login_required
+@require_GET
+def market_live(request):
+    """The market board as JSON. Same scope rule as the dashboard beside it."""
+    cooperative = cooperative_for(request.user)
+    return JsonResponse(services.market_board(cooperative))
 
 
 @login_required

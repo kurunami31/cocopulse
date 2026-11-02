@@ -6,6 +6,7 @@ which one applies through ``accounts.scoping.cooperative_for``.
 """
 import pandas as pd
 from django.db.models import Avg, Sum
+from django.utils import timezone
 
 from accounts.scoping import FARM_PATH, HARVEST_PATH, narrow
 from collection.models import HarvestRecord, PriceRecord
@@ -101,6 +102,66 @@ def price_by_buyer(cooperative=None):
         .agg(avg_price=("price_per_kg", "mean"), records=("price_per_kg", "count"))
     )
     return g.sort_values("avg_price", ascending=False).reset_index(drop=True)
+
+
+def market_board(cooperative=None):
+    """The latest approved quote from each buyer, and how far it moved.
+
+    There is no external price feed: the board reads what the cooperatives have
+    entered and an officer has approved, so a quote can only be as fresh as the
+    last validated record. Buyers are matched on a cleaned, case-insensitive
+    name so ``Local Trader`` and ``local  trader`` do not appear twice.
+
+    Returns a flat dict so it can travel straight to ``JsonResponse``:
+    ``as_of`` is the newest quote date, ``average`` is the mean of the latest
+    quotes, and each row carries its own ``previous`` quote and ``change``.
+    """
+    rows = list(
+        _prices(cooperative)
+        .values("buyer", "grade", "price_per_kg", "date", "cooperative__name")
+        .order_by("buyer", "-date", "-id")
+    )
+
+    board = {}
+    for row in rows:
+        name = " ".join((row["buyer"] or "").split()) or "(unspecified)"
+        key = name.casefold()
+        price = float(row["price_per_kg"])
+        entry = board.get(key)
+        if entry is None:
+            board[key] = {
+                "buyer": name,
+                "grade": row["grade"],
+                "cooperative": row["cooperative__name"],
+                "price": price,
+                "date": row["date"],
+                "previous": None,
+                "previous_date": None,
+                "change": None,
+                "change_pct": None,
+            }
+        elif entry["previous"] is None:
+            entry["previous"] = price
+            entry["previous_date"] = row["date"]
+            change = round(entry["price"] - price, 2)
+            entry["change"] = change
+            entry["change_pct"] = round(change / price * 100, 2) if price else None
+
+    quotes = sorted(
+        board.values(),
+        key=lambda q: (-q["date"].toordinal(), -q["price"], q["buyer"].casefold()),
+    )
+    changes = [q["change"] for q in quotes if q["change"] is not None]
+    return {
+        "as_of": quotes[0]["date"] if quotes else None,
+        "average": round(sum(q["price"] for q in quotes) / len(quotes), 2) if quotes else None,
+        "count": len(quotes),
+        "up": sum(1 for c in changes if c > 0),
+        "down": sum(1 for c in changes if c < 0),
+        "flat": sum(1 for c in changes if c == 0),
+        "generated_at": timezone.now(),
+        "quotes": quotes,
+    }
 
 
 def benchmarking(cooperative=None):

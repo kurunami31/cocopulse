@@ -2,9 +2,9 @@
 
 ## Next up
 
-- [ ] **Real-time market tracer** for coconut and copra prices — needs a data-source
-      decision first: manual daily entry, a scheduled CSV pull, or a public index.
 - [ ] **Review changes** — read the diff end to end before the next milestone.
+- [ ] **Keyboard-only pass** — tab through the record forms, the importer, the queue and the
+      reports, checking focus order, focus rings and Escape behaviour at every step.
 
 ## Testing log
 
@@ -47,17 +47,49 @@
   and the log below them is filtered to the signed-in officer's cooperative.
 - Price report: the 12-month table now runs November 2025 → October 2026 with no missing
   month. The old seed stepped 30 days at a time, which drifted and skipped February entirely.
+- Market board: 10 tests in `analytics/tests.py` cover the latest quote per buyer, the
+  previous quote and its change, a buyer with only one quote, pending quotes staying off the
+  board, the citywide and scoped tallies, case- and whitespace-insensitive buyer matching, the
+  anonymous redirect, the officer and analyst payloads, and the 405 on POST.
+- Market board layout: 4 columns at 1280, then buyer left and quote / change / date stacked
+  right at 375, both themes, 0 overflow. The header row stays in the accessibility tree but is
+  clipped on phones, and the 60-second poll still updates the same cells.
+- Public nav chip: the citywide average opens a panel with the first four buyers, quote and
+  change. Checked at 1280, 375 and 320 in both themes — no overflow, the panel sits inside the
+  viewport, Escape closes it and returns focus to the chip, and an outside click closes it.
+- About image edges: the white halo seen around the portraits and the logo in dark mode is
+  gone — edge pixels bleed to the nearest solid colour and the light rim inside the mark is
+  cleared. Verified at 1280 and 375 in both themes with the browser cache cleared.
+- About page: "The web app" sits above the section list, "Project facts" now sits directly
+  above "Source and documentation", and both read cleanly at 1280 and 375 in both themes.
+  Double-encoded text introduced by a PowerShell rewrite (`Â·`, `â€”`, `â€™`) is repaired.
 
-**Still to test:** real-time data (unbuilt), plus a keyboard-only pass through the forms and
-the modal-free flows.
+**Still to test:** a keyboard-only pass through the forms and the modal-free flows.
 
 ## Done
 
+- [x] **Live market board** — the dashboard opens with what buyers are paying today: one row
+      per buyer, holding that buyer's latest approved quote, the quote before it and the change
+      between the two, with a citywide or cooperative average above. A 60-second poll refreshes
+      the cells in place and flashes only the values that moved; a dropped connection or an
+      expired session is labelled rather than left spinning.
+- [x] **Live market chip in the public nav** — the landing and About pages carry a working
+      feature instead of another link: the citywide average, with a disclosure panel listing the
+      first four buyers. It is a native `<details>`, so it opens without JavaScript; the script
+      only adds Escape and outside-click closing. On phones the wordmark steps aside so the chip
+      stays on the bar, and the panel spans the nav instead of hanging off the chip.
+- [x] **The web app section on About** — six numbered cards under the hero explain what the
+      product does (dashboard, market board, records, import and validation, reports, access),
+      directly above the rest of the page.
+- [x] **Portrait and logo edges** — the cut-out portraits carried a white fringe, and the dark
+      logo kept a white matte inside the icon, both visible as bright specks in dark mode. Edge
+      pixels are now bled from the nearest solid colour and the rims cleared; image URLs carry a
+      version so browsers fetch the repaired files.
 - [x] **About hero glass card** — the wordmark now sits on a frosted pane instead of a flat
-      tinted plate: a translucent gradient, ackdrop-filter: blur(18px) saturate(150%), a
+      tinted plate: a translucent gradient, `backdrop-filter`: blur(18px) saturate(150%), a
       hairline highlight along the top edge, and a blurred green bloom behind it so the blur
       has something to refract. Dark mode gets its own pane and bloom; browsers without
-      ackdrop-filter fall back to an opaque tint that keeps the logo legible. The caption
+      `backdrop-filter` fall back to an opaque tint that keeps the logo legible. The caption
       is raised above the bloom so it never paints over the labels.
 - [x] **PDF report export** — the two reports now come as a printable A4 PDF built with
       ReportLab, not just a spreadsheet: a masthead, scope and provenance, three headline
@@ -114,11 +146,11 @@ the modal-free flows.
 
 ## Known gaps
 
-- Per-cooperative data scoping: officers can currently see every cooperative.
+- Market prices come from approved records; there is no external feed or scheduled pull yet.
 - SMS dispatch is stubbed (no gateway wired).
-- Reports export to Excel; PDF is not implemented.
-- SQLite locally; PostgreSQL for deployment.
 - REST API not built.
+- SQLite locally; PostgreSQL for deployment.
+- No browser test suite runs in CI — the responsive and theme checks are done by hand.
 
 ## Running locally
 

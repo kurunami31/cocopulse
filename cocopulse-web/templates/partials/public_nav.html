@@ -1,7 +1,7 @@
 {% load static %}
 <header class="lp-nav">
-  <a class="lp-brand" href="{% url 'home' %}">
-    <img src="{% static 'img/icon.png' %}" alt="">
+  <a class="lp-brand" href="{% url 'home' %}" aria-label="CocoPulse Analytics home">
+    <img src="{% static 'img/icon.png' %}?v=2" alt="">
     <b><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></b>
   </a>
   <nav class="lp-nav-links">
@@ -9,6 +9,42 @@
        href="{% if is_landing %}#how{% else %}{% url 'home' %}#how{% endif %}">How it works</a>
     <a class="lp-hide-sm {% if request.path == '/about/' %}is-on{% endif %}"
        href="{% url 'about' %}">About</a>
+    {% if market %}
+      <details class="lp-market-wrap" data-market-pop>
+        <summary class="lp-market">
+          <span class="lp-market-dot" aria-hidden="true"></span>
+          <span class="sr-only">Live market summary: </span>
+          <span class="lp-market-name">Copra</span>
+          <span class="lp-market-price tnum">PHP {{ market.average|floatformat:2 }}</span>
+          <span class="lp-market-unit">/kg</span>
+          <span class="lp-market-dir {% if market.up > market.down %}is-up{% elif market.down > market.up %}is-down{% else %}is-flat{% endif %}" aria-hidden="true">{% if market.up > market.down %}▲{% elif market.down > market.up %}▼{% else %}•{% endif %}</span>
+          <svg class="lp-market-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="lp-market-pop">
+          <div class="lp-market-head">
+            <span class="lp-market-title">Live market</span>
+            <span class="lp-market-when">through {{ market.as_of|date:"j M Y" }}</span>
+          </div>
+          <ul class="lp-market-list">
+            {% for q in market.quotes|slice:":4" %}
+              <li class="lp-market-row">
+                <span class="lp-market-buyer" title="{{ q.buyer }}">{{ q.buyer }}</span>
+                <span class="lp-market-num tnum">{{ q.price|floatformat:2 }}</span>
+                <span class="lp-market-delta tnum {% if q.change > 0 %}is-up{% elif q.change < 0 %}is-down{% endif %}">
+                  {% if q.change is None %}&mdash;{% else %}{% if q.change > 0 %}+{% endif %}{{ q.change|floatformat:2 }}{% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+          <div class="lp-market-foot">
+            <span>{{ market.count }} buyer{{ market.count|pluralize }}</span>
+            <a href="{% if user.is_authenticated %}{% url 'analytics:dashboard' %}{% else %}{% url 'login' %}?next={% url 'analytics:dashboard' %}{% endif %}">
+              {% if user.is_authenticated %}Open dashboard{% else %}Sign in to compare{% endif %} &rarr;
+            </a>
+          </div>
+        </div>
+      </details>
+    {% endif %}
     <button class="icon-btn theme-btn" data-theme-toggle aria-pressed="false"
             title="Switch light or dark theme" aria-label="Switch light or dark theme">
       <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
@@ -17,3 +53,4 @@
     <a class="btn btn-outline btn-sm" href="{% url 'login' %}">Sign in</a>
   </nav>
 </header>
+<script src="{% static 'js/nav-market.js' %}?v=1" defer></script>

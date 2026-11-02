@@ -86,6 +86,10 @@ body {
 
 /* ---------- 3. Utilities ---------- */
 .tnum { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .balance { text-wrap: balance; }
 .pretty { text-wrap: pretty; }
 .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; }
@@ -343,6 +347,123 @@ input[type="file"] { max-width: 100%; }
 .kpi-value { font-size: 26px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
 .kpi-value .unit { font-size: 12.5px; font-weight: 500; color: var(--subtle); letter-spacing: 0; margin-left: 3px; }
 .kpi-note { font-size: 11.5px; color: var(--subtle); }
+
+/* ---------- 10b. Market board ---------- */
+.mk-head { flex-wrap: wrap; }
+.mk-side { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mk-live {
+  margin-left: 5px; vertical-align: 1px; padding: 2px 7px;
+  font-size: 10px; letter-spacing: .02em; text-transform: none;
+}
+.mk-live .dot { animation: mk-beat 2.6s ease-in-out infinite; }
+.mk-stamp {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--subtle); font-variant-numeric: tabular-nums;
+}
+.mk-stamp::before {
+  content: ""; width: 6px; height: 6px; border-radius: 99px;
+  background: var(--accent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.mk-stamp.is-live::before { animation: mk-ping 3.2s ease-out infinite; }
+.mk-stamp.is-offline { color: var(--warn); }
+.mk-stamp.is-offline::before { background: var(--warn); animation: none; }
+@keyframes mk-beat { 50% { opacity: .35; } }
+@keyframes mk-ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+.mk-tally {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  font-size: 11.75px; color: var(--subtle); margin-bottom: 10px;
+}
+.mk-tally b { color: var(--ink); font-weight: 600; }
+.mk-sep { color: var(--line-strong); }
+
+.mk-scroll { overflow-x: auto; }
+.mk-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.mk-table th:nth-child(2), .mk-table td:nth-child(2) { width: 96px; }
+.mk-table th:nth-child(3), .mk-table td:nth-child(3) { width: 88px; }
+.mk-table th:nth-child(4), .mk-table td:nth-child(4) { width: 60px; }
+.mk-table th {
+  padding: 0 10px 7px; text-align: left; font-size: 10px; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--subtle);
+  white-space: nowrap;
+}
+.mk-table td { padding: 9px 10px; vertical-align: middle; }
+.mk-table th:first-child, .mk-table td:first-child { padding-left: 0; }
+.mk-table th:last-child, .mk-table td:last-child { padding-right: 0; }
+.mk-table tbody tr { transition: background .13s var(--ease); }
+.mk-table tbody tr:hover { background: var(--surface-2); }
+.mk-table .num { text-align: right; white-space: nowrap; }
+.mk-table td.num b { font-weight: 600; font-size: 13.5px; }
+.mk-who { width: 100%; max-width: 0; }
+.mk-buyer, .mk-source { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-buyer { font-weight: 600; letter-spacing: -.012em; }
+.mk-source { margin-top: 1px; }
+.mk-soft { font-size: 11.5px; color: var(--subtle); }
+.mk-unit { font-size: 10.5px; color: var(--subtle); }
+.mk-move { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.mk-move::before {
+  content: ""; width: 0; height: 0; flex: none;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+}
+.mk-move.is-up { color: var(--accent-ink); }
+.mk-move.is-up::before { border-bottom: 5px solid currentColor; }
+.mk-move.is-down { color: var(--danger); }
+.mk-move.is-down::before { border-top: 5px solid currentColor; }
+.mk-move.is-flat { color: var(--subtle); }
+.mk-move.is-flat::before { width: 6px; height: 1.5px; background: currentColor; border: 0; }
+.mk-flat { font-size: 11.5px; color: var(--subtle); }
+.mk [hidden] { display: none !important; }
+
+.mk-table tbody tr.is-updated { animation: mk-flash 1.4s var(--ease); }
+@keyframes mk-flash {
+  0% { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  100% { background: transparent; }
+}
+@media (max-width: 760px) {
+  .mk-table td { padding: 9px 7px; }
+  .mk-table th { padding: 0 7px 7px; }
+  .mk-tally { font-size: 11.25px; }
+}
+@media (max-width: 520px) {
+  .mk-unit { display: none; }
+  .mk-table { font-size: 12.5px; }
+  .mk-table td.num b { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .mk-side { width: 100%; justify-content: space-between; }
+}
+
+/* Narrow phones: four numeric columns leave the buyer name about 30px, so each
+   row becomes two blocks — the buyer on the left, quote / change / date stacked
+   on the right. The header row stays in the accessibility tree, clipped. */
+@media (max-width: 560px) {
+  .mk-table thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .mk-table tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "who quote" "who move" "who date";
+    column-gap: 16px; row-gap: 2px; align-items: center;
+    padding: 12px 0;
+  }
+  .mk-table td { display: block; padding: 0; }
+  .mk-table td:nth-child(2),
+  .mk-table td:nth-child(3),
+  .mk-table td:nth-child(4) { width: auto; }
+  .mk-who { grid-area: who; max-width: none; }
+  .mk-table td:nth-child(2) { grid-area: quote; }
+  .mk-table td:nth-child(3) { grid-area: move; }
+  .mk-table td:nth-child(4) { grid-area: date; }
+  .mk-buyer { white-space: normal; }
+  .mk-source {
+    margin-top: 2px; white-space: normal;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+}
 
 /* ---------- About page ---------- */
 .about-hero { display: grid; gap: 18px; }
@@ -773,6 +894,8 @@ html.gsap-ready [data-reveal] { opacity: 0; }
   .aurora::before, .aurora::after, .shine::after { animation: none !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
   .nav-group-items { transition: none !important; }
+  .mk-live .dot, .mk-stamp::before, .mk-table tbody tr.is-updated { animation: none !important; }
+  .mk-table tbody tr.is-updated { background: transparent !important; }
   @view-transition { navigation: none; }
 }
 

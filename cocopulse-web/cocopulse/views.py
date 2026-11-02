@@ -47,6 +47,39 @@ TEAM = [
     },
 ]
 
+APP = [
+    (
+        "Dashboard",
+        "Yield per hectare, copra price movement, rainfall and seasonal output in one "
+        "scoped view, with the live market board at the top.",
+    ),
+    (
+        "Live market board",
+        "Approved buyer quotes side by side, refreshed every minute with each buyer's "
+        "latest price, previous quote and the change between them.",
+    ),
+    (
+        "Farm and harvest records",
+        "Farms, harvests, tree condition, weather and price entries in one database, each "
+        "tied to a barangay and a cooperative.",
+    ),
+    (
+        "Import and validation",
+        "CSV or Excel files for six datasets. Rows are checked as they load, duplicates "
+        "are flagged, and doubtful entries wait in a validation queue.",
+    ),
+    (
+        "Reports and exports",
+        "Excel workbooks and PDF reports built from the same numbers, filtered to the "
+        "officer's cooperative and recorded in the audit log.",
+    ),
+    (
+        "Access and accountability",
+        "Cooperative officers see their own records; analysts and agency staff see the "
+        "citywide picture. Every import, edit and export is logged.",
+    ),
+]
+
 FACTS = [
     ("Institution", "Davao Oriental State University"),
     ("Program", "BS Information Technology — major in Business Analytics"),
@@ -64,11 +97,29 @@ STAGES = [
 ]
 
 
+def public_market():
+    """The citywide board for the public nav. The page still renders if the
+    database is empty or a migration has not run yet."""
+    try:
+        from analytics import services
+
+        board = services.market_board()
+    except Exception:  # noqa: BLE001 — the public page must render without a database
+        return None
+    return board if board and board.get("count") else None
+
+
 def about(request):
     return render(
         request,
         "about.html",
-        {"team": TEAM, "facts": FACTS, "stages": STAGES},
+        {
+            "team": TEAM,
+            "facts": FACTS,
+            "app": APP,
+            "stages": STAGES,
+            "market": public_market(),
+        },
     )
 
 
@@ -147,7 +198,7 @@ def season_series():
 
 def landing(request):
     """Public entry page for visitors who are not signed in."""
-    context = {"stages": STAGES, "audience": AUDIENCE, "is_landing": True}
+    context = {"stages": STAGES, "audience": AUDIENCE, "is_landing": True, "market": public_market()}
     context.update(season_series())
     return render(request, "landing.html", context)
 

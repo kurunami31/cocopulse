@@ -8,4 +8,5 @@ urlpatterns = [
     path("yield/", views.yield_analysis, name="yield"),
     path("price-trends/", views.price_trends, name="prices"),
     path("benchmarking/", views.benchmarking, name="benchmarking"),
+    path("market/live/", views.market_live, name="market_live"),
 ]
