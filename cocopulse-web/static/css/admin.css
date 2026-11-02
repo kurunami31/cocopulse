@@ -103,7 +103,12 @@ html[data-theme="dark"] {
 }
 
 /* ---- base ---- */
+/* The app gets Tailwind's preflight; the admin does not, so give it the same
+   border-box sizing. Without it, width:100% plus padding pushes the header,
+   content and footer bands past the viewport on a phone. */
+*, *::before, *::after { box-sizing: border-box; }
 body {
+  margin: 0;
   font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 13.5px;
   background: var(--cp-bg);
@@ -454,4 +459,36 @@ table thead th.sorted .text,
   #content { padding: 8px 16px 32px; }
   #header { padding: 12px 16px; }
   div.breadcrumbs { padding: 6px 16px 10px; }
+
+  /* Django's tables are not responsive. Let them scroll sideways inside their
+     card instead of dragging the whole admin page past the viewport. */
+  .module, #changelist .results { overflow-x: auto; }
+  .dashboard .module, fieldset.module { overflow-x: auto; }
+}
+
+/* Django hides the nav sidebar and its toggle entirely below 768px, which
+   leaves the admin with no navigation on a phone. Turn it into the same
+   off-canvas panel the app uses, with a backdrop that closes it. */
+@media (max-width: 767px) {
+  #toggle-nav-sidebar { display: flex; }
+  .main > #toggle-nav-sidebar { display: flex; }
+  #nav-sidebar {
+    display: block;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: min(82vw, 300px); max-height: 100dvh;
+    margin: 0;
+    transform: translateX(-102%);
+    transition: transform .28s ease;
+    z-index: 45;
+    overflow: auto;
+    border-radius: 0 var(--cp-radius) var(--cp-radius) 0;
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .65);
+  }
+  .main > #nav-sidebar { visibility: visible; }
+  .main.shifted > #nav-sidebar { transform: translateX(0); margin-left: 0; }
+  .main > #nav-sidebar + .content,
+  .main.shifted > #nav-sidebar + .content { max-width: 100%; }
+  /* the toggle takes flow width now, so the content column must be allowed to shrink */
+  .main > .content, #content-start { min-width: 0; }
+  .admin-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(0, 0, 0, .45); }
 }

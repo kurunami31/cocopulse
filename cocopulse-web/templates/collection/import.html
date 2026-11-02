@@ -1,40 +1,184 @@
 {% extends "base.html" %}
-{% block title %}Import records · CocoPulse Analytics{% endblock %}
+{% load static %}
+{% block title %}Import data · CocoPulse Analytics{% endblock %}
 {% block crumb %}Collect{% endblock %}
-{% block pagetitle %}Import harvest records{% endblock %}
+{% block pagetitle %}Import data{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'collection:queue' %}">Validation queue</a>
+{% endblock %}
 
 {% block content %}
-<div class="grid gap-4 lg:grid-cols-[minmax(0,560px)_1fr]">
-  <div class="card">
-    <div class="card-head">
-      <div>
-        <h2 class="h2">Upload a CSV</h2>
-        <p class="text-xs text-subtle">Imported rows enter the validation queue as pending.</p>
-      </div>
-    </div>
-    <form method="post" enctype="multipart/form-data" class="card-pad">
-      {% csrf_token %}
-      <label class="file-drop block cursor-pointer">
-        <input type="file" name="file" accept=".csv" class="mx-auto mb-3">
-        <span class="block text-sm font-medium">Choose a .csv file</span>
-        <span class="block text-xs text-subtle mt-1">Comma-separated, UTF-8</span>
-      </label>
-      <div class="flex items-center gap-2 mt-4">
-        <button class="btn btn-primary">Import records</button>
-        <a class="btn btn-ghost" href="{% url 'collection:queue' %}">Cancel</a>
-      </div>
-    </form>
-  </div>
+<div class="grid gap-4">
 
-  <div class="card h-fit">
-    <div class="card-head"><h2 class="h2">Expected columns</h2></div>
-    <div class="card-pad">
-      <pre class="mono text-xs p-3 rounded-lg overflow-x-auto" style="background: var(--surface-2); border: 1px solid var(--line)">farm_id,date,volume_kg,variety
-1,2026-01-15,420.5,Mature
-2,2026-01-15,318.0,Mature
-3,2026-01-16,505.2,Young</pre>
-      <p class="text-xs text-subtle mt-3 pretty">farm_id must match an existing farm. Rows that fail validation are skipped and reported in the summary.</p>
+  <nav class="ds-switch" aria-label="What are you importing?">
+    {% for key, item in datasets.items %}
+      <a class="{% if key == kind %}is-active{% endif %}" href="?kind={{ key }}"
+         {% if key == kind %}aria-current="page"{% endif %}>{{ item.short }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
+
+    <div class="grid gap-4">
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="h2">{{ dataset.label }}</h2>
+            <p class="text-xs text-subtle">
+              {% if dataset.queue %}Imported rows enter the validation queue as pending.
+              {% else %}These rows are added to the registry immediately.{% endif %}
+            </p>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="card-pad">
+          {% csrf_token %}
+          <input type="hidden" name="kind" value="{{ kind }}">
+
+          <label class="file-drop block cursor-pointer" data-import-drop>
+            <input type="file" name="file" accept=".csv,.xlsx,.xlsm,.txt" class="file-input" data-import-input>
+            <span class="file-drop-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+            </span>
+            <span class="block text-sm font-medium" data-import-title>Drop a file here, or browse</span>
+            <span class="block text-xs text-subtle mt-1" data-import-note>.csv or .xlsx · up to 8 MB · UTF-8</span>
+          </label>
+
+          <div class="flex items-center gap-2 mt-4">
+            <button class="btn btn-primary">Import records</button>
+            <a class="btn btn-ghost" href="{% url 'collection:queue' %}">Cancel</a>
+          </div>
+        </form>
+      </section>
+
+      {% if result %}
+      <section class="card" data-reveal="0">
+        <div class="card-head">
+          <div>
+            <h2 class="h2">Import report</h2>
+            <p class="text-xs text-subtle">
+              {{ result.total }} row{{ result.total|pluralize }} read from the file.
+            </p>
+          </div>
+          <span class="badge {% if result.failed %}badge-warn{% elif result.created %}badge-ok{% else %}badge-neutral{% endif %}">
+            <span class="dot"></span>
+            {% if result.failed %}Needs attention{% elif result.created %}Clean batch{% else %}Nothing new{% endif %}
+          </span>
+        </div>
+
+        <div class="card-pad">
+          <div class="import-stats">
+            <div class="import-stat">
+              <div class="import-stat-num tnum">{{ result.created }}</div>
+              <div class="import-stat-label">Imported</div>
+            </div>
+            <div class="import-stat">
+              <div class="import-stat-num tnum">{{ result.duplicates }}</div>
+              <div class="import-stat-label">Already existed</div>
+            </div>
+            <div class="import-stat">
+              <div class="import-stat-num tnum">{{ result.failed }}</div>
+              <div class="import-stat-label">Rejected</div>
+            </div>
+          </div>
+
+          {% if result.issues %}
+            <div class="ledger mt-4" style="max-height: 320px">
+              <table class="table import-issues">
+                <thead>
+                  <tr>
+                    <th style="width:70px">Row</th>
+                    <th style="width:112px">Type</th>
+                    <th>What happened</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for issue in result.issues %}
+                    <tr>
+                      <td class="tnum">{{ issue.row }}</td>
+                      <td>
+                        <span class="badge {% if issue.kind == 'duplicate' %}badge-neutral{% else %}badge-bad{% endif %}">
+                          {{ issue.kind }}
+                        </span>
+                      </td>
+                      <td>{{ issue.message }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-xs text-subtle mt-3">
+              Row numbers count the header as row 1, matching Excel.
+              {% if result.issues|length >= 50 %}Only the first 50 issues are listed.{% endif %}
+            </p>
+          {% else %}
+            <div class="empty mt-2">
+              <span class="empty-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              </span>
+              <div class="empty-title">Every row landed</div>
+              <div class="empty-text">
+                {% if dataset.queue %}Approve them in the validation queue to include them in analytics.
+                {% else %}They are already available in the registry.{% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            {% if dataset.queue and result.created %}
+              <a class="btn btn-primary btn-sm" href="{% url 'collection:queue' %}">Review the queue</a>
+            {% endif %}
+            <a class="btn btn-ghost btn-sm" href="?kind={{ kind }}">Import another file</a>
+          </div>
+        </div>
+      </section>
+      {% endif %}
     </div>
+
+    <section class="card h-fit">
+      <div class="card-head">
+        <div>
+          <h2 class="h2">Columns</h2>
+          <p class="text-xs text-subtle">{{ dataset.columns|length }} columns, header on the first non-empty row.</p>
+        </div>
+      </div>
+      <div class="card-pad">
+        <ul class="import-cols">
+          {% for name, required, note in dataset.spec %}
+            <li>
+              <span class="mono">{{ name }}</span>
+              <span class="badge {% if required %}badge-warn{% else %}badge-neutral{% endif %}">
+                {% if required %}required{% else %}optional{% endif %}
+              </span>
+              <span class="import-col-note">{{ note }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <a class="btn btn-outline btn-sm"
+             href="{% url 'collection:import_template' %}?kind={{ kind }}&amp;fmt=csv">Download CSV template</a>
+          <a class="btn btn-outline btn-sm"
+             href="{% url 'collection:import_template' %}?kind={{ kind }}&amp;fmt=xlsx">Download Excel template</a>
+        </div>
+
+        <p class="eyebrow mt-5 mb-2">Example rows</p>
+        <pre class="mono text-xs p-3 rounded-lg overflow-x-auto" style="background: var(--surface-2)">{{ dataset.columns|join:"," }}
+{% for row in dataset.example %}{{ row|join:"," }}
+{% endfor %}</pre>
+        <p class="text-xs text-subtle mt-2">For reference — a downloaded template contains the header row only.</p>
+
+        <p class="text-xs text-subtle mt-3 pretty">
+          Extra columns are ignored. Header names are flexible — <span class="mono">Farm ID</span>,
+          <span class="mono">farm</span> and <span class="mono">farm_id</span> all work.
+        </p>
+      </div>
+    </section>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/import.js' %}?v=1" defer></script>
 {% endblock %}

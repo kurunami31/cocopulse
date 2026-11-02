@@ -157,6 +157,8 @@
   function openDrawer() {
     if (!sidebar) return;
     sidebar.classList.add("open");
+    // freeze the page behind the drawer so a swipe scrolls the menu, not the page
+    document.body.style.overflow = "hidden";
     if (!document.querySelector("[data-scrim]")) {
       var s = document.createElement("div");
       s.className = "scrim";
@@ -167,6 +169,7 @@
   }
   function closeDrawer() {
     if (sidebar) sidebar.classList.remove("open");
+    document.body.style.overflow = "";
     var s = document.querySelector("[data-scrim]");
     if (s) s.remove();
   }

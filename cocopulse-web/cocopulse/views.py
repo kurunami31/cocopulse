@@ -1,3 +1,5 @@
+from decimal import Decimal, ROUND_HALF_UP
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
@@ -83,14 +85,71 @@ AUDIENCE = [
     ("PCA and the City Agriculture Office", "Get farm-level data that matches what the province reports nationally."),
 ]
 
+# Shown on the landing page when the database has no approved records yet, so
+# the public page never renders an empty chart.
+FALLBACK_SEASON = [
+    ("2025-11", 9200), ("2025-12", 18400), ("2026-01", 10300), ("2026-02", 15800),
+    ("2026-03", 9300), ("2026-04", 8400), ("2026-05", 8300), ("2026-06", 8900),
+    ("2026-07", 8800), ("2026-08", 9100), ("2026-09", 10100), ("2026-10", 9600),
+]
+
+MONTH_NAMES = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+]
+
+
+def season_series():
+    """The last twelve months of approved volume, shaped for the 3D landing chart."""
+    rows = []
+    try:
+        from analytics import services
+
+        frame = services.monthly_production()
+        if frame is not None and len(frame):
+            rows = [
+                {"key": str(r["month"]), "kg": float(r["total_kg"])}
+                for _, r in frame.iterrows()
+            ][-12:]
+    except Exception:  # noqa: BLE001 — the public page must render without a database
+        rows = []
+
+    if not rows:
+        rows = [{"key": key, "kg": float(kg)} for key, kg in FALLBACK_SEASON]
+
+    peak = max(r["kg"] for r in rows) or 1.0
+    for row in rows:
+        try:
+            year, month = row["key"].split("-")
+            row["label"] = MONTH_NAMES[int(month) - 1]
+            row["year"] = year
+        except (ValueError, IndexError):
+            row["label"] = row["key"]
+            row["year"] = ""
+        row["kg_label"] = f"{row['kg']:,.0f}"
+        # 6% floor keeps a quiet month visible instead of a flat line
+        row["pct"] = round(max(row["kg"] / peak, 0.06) * 100, 1)
+        row["peak"] = row["kg"] == peak
+
+    total = sum(r["kg"] for r in rows)
+    # Match the dashboard, which formats through floatformat:0 (half up).
+    total_label = f"{Decimal(str(total)).quantize(Decimal('1'), rounding=ROUND_HALF_UP):,}"
+
+    return {
+        "season": rows,
+        "season_peak": next((r for r in rows if r["peak"]), rows[-1]),
+        "season_last": rows[-1],
+        "season_total": total,
+        "season_total_label": total_label,
+        "season_months": len(rows),
+    }
+
 
 def landing(request):
     """Public entry page for visitors who are not signed in."""
-    return render(
-        request,
-        "landing.html",
-        {"stages": STAGES, "audience": AUDIENCE, "is_landing": True},
-    )
+    context = {"stages": STAGES, "audience": AUDIENCE, "is_landing": True}
+    context.update(season_series())
+    return render(request, "landing.html", context)
 
 
 def home(request):

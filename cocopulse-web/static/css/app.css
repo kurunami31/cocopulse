@@ -112,6 +112,14 @@ body {
 /* ---------- 5. Shell ---------- */
 .shell { display: grid; min-height: 100dvh; position: relative; z-index: 1; }
 @media (min-width: 1024px) { .shell { grid-template-columns: var(--side-w) 1fr; } }
+/* Grid children default to min-width:auto, so one wide table would drag the
+   whole layout past the viewport and stop the .ledger from ever scrolling.
+   Let them shrink; wide content scrolls inside its own wrapper. */
+.shell > * { min-width: 0; }
+/* Tailwind's bare .grid uses a max-content column, which a wide child (a file
+   input, a <pre>) can push past the viewport. Let those items shrink too. */
+.grid > * { min-width: 0; }
+input[type="file"] { max-width: 100%; }
 
 /* ---------- 6. Sidebar ---------- */
 .sidebar {
@@ -445,11 +453,79 @@ form input[type="file"]::file-selector-button {
   padding: 6px 12px; margin-right: 12px; cursor: pointer;
 }
 .file-drop {
+  position: relative;
   border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg);
   background: var(--surface-2); padding: 22px; text-align: center;
   transition: border-color .15s var(--ease), background .15s var(--ease);
 }
 .file-drop:hover { border-color: var(--accent); background: var(--accent-soft); }
+.file-drop.is-drag { border-color: var(--accent); background: var(--accent-soft); }
+.file-drop.is-set { border-style: solid; border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.file-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* keep the native picker in the tab order but out of the layout */
+.file-drop .file-input {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.file-drop-ico {
+  width: 38px; height: 38px; border-radius: 11px; margin: 0 auto 10px;
+  display: grid; place-items: center;
+  background: var(--surface-3); color: var(--accent);
+  transition: background .15s var(--ease);
+}
+.file-drop:hover .file-drop-ico, .file-drop.is-drag .file-drop-ico { background: var(--surface); }
+
+/* ---------- 14b. Import ---------- */
+/* Background-only tabs: no rules between items, per the no-divider rule. */
+.ds-switch {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  padding: 4px; border-radius: var(--r-lg); background: var(--surface-2);
+}
+.ds-switch a {
+  flex: 1 1 110px; min-width: 0;
+  padding: 8px 12px; border-radius: calc(var(--r-lg) - 4px);
+  font-size: 12.5px; font-weight: 550; color: var(--muted);
+  text-align: center; white-space: nowrap;
+  transition: background .16s var(--ease), color .16s var(--ease);
+}
+.ds-switch a:hover { color: var(--ink); background: var(--surface-3); }
+.ds-switch a.is-active {
+  color: var(--ink); background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 1px 10px rgba(0, 0, 0, .04);
+}
+
+.import-cols { display: grid; gap: 9px; }
+.import-cols li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.import-cols .mono { font-size: 12px; }
+.import-col-note {
+  flex: 1 1 100%; font-size: 11.5px; color: var(--subtle); line-height: 1.45;
+}
+
+.import-stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.import-stat {
+  flex: 1 1 96px; min-width: 0; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+.import-stat-num { font-size: 22px; font-weight: 560; letter-spacing: -.02em; line-height: 1.1; }
+.import-stat-label { font-size: 11.5px; color: var(--subtle); margin-top: 2px; }
+
+/* The issue table is three narrow columns; below 640px a message gets ~100px
+   and wraps into a paragraph. Stack row + badge above the message instead. */
+@media (max-width: 640px) {
+  .import-issues thead { display: none; }
+  .import-issues tbody tr {
+    display: grid; grid-template-columns: auto 1fr; align-items: center;
+    gap: 2px 8px; padding: 11px 0;
+  }
+  .import-issues tbody td { padding: 0; border: 0; }
+  .import-issues tbody td:nth-child(1) {
+    font-size: 11.5px; color: var(--subtle);
+  }
+  .import-issues tbody td:nth-child(2) { justify-self: start; }
+  .import-issues tbody td:nth-child(3) { grid-column: 1 / -1; line-height: 1.5; }
+  .import-stat { flex: 1 1 78px; padding: 10px 12px; }
+  .import-stat-num { font-size: 19px; }
+}
 
 /* ---------- 15. Misc ---------- */
 .toast {

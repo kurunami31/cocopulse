@@ -35,4 +35,32 @@
 
   // Django ships its own toggle writing to a different key; ours is authoritative.
   document.addEventListener("DOMContentLoaded", function () { apply(stored()); });
+
+  /* On phones the admin nav is an off-canvas panel (see admin.css). Add a
+     backdrop that closes it, so it behaves like the app's drawer rather than
+     leaving the panel stuck open. */
+  function syncAdminNavScrim() {
+    var main = document.querySelector("#main");
+    if (!main) return;
+    var open = main.classList.contains("shifted");
+    var scrim = document.querySelector("[data-admin-scrim]");
+    if (open && !scrim) {
+      scrim = document.createElement("div");
+      scrim.className = "admin-scrim";
+      scrim.setAttribute("data-admin-scrim", "");
+      scrim.addEventListener("click", function () {
+        main.classList.remove("shifted");
+        syncAdminNavScrim();
+      });
+      document.body.appendChild(scrim);
+    } else if (!open && scrim) {
+      scrim.remove();
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#toggle-nav-sidebar")) setTimeout(syncAdminNavScrim, 0);
+  });
+  document.addEventListener("DOMContentLoaded", syncAdminNavScrim);
+  window.addEventListener("resize", syncAdminNavScrim);
 })();

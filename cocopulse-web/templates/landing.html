@@ -23,12 +23,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=21">
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=21">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=25">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=29">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="{% static 'js/effects.js' %}?v=21" defer></script>
   <script src="{% static 'js/motion.js' %}?v=21" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=21" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=24" defer></script>
+  <script src="{% static 'js/scene3d.js' %}?v=5" defer></script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -89,7 +90,7 @@
             <a class="lp-card-link" href="{% url 'analytics:yield' %}">See yield analysis →</a>
           </div>
           <div class="lp-card-shot">
-            <img src="{% static 'img/chart-yield.png' %}"
+            <img src="{% static 'img/chart-yield.png' %}?v=2"
                  alt="Bar chart of monthly coconut production in kilograms from November 2025 to September 2026.">
           </div>
         </article>
@@ -104,7 +105,7 @@
             <a class="lp-card-link" href="{% url 'analytics:prices' %}">See price trends →</a>
           </div>
           <div class="lp-card-shot">
-            <img src="{% static 'img/chart-price.png' %}"
+            <img src="{% static 'img/chart-price.png' %}?v=2"
                  alt="Line chart of average copra price per kilogram by month across the season.">
           </div>
         </article>
@@ -169,6 +170,68 @@
         <span class="lp-chip">Weather notes</span>
         <span class="lp-chip">Handwritten records</span>
       </div>
+    </section>
+
+    <!-- the season as an object you can turn -->
+    <section class="lp-sec" id="season">
+      <div class="lp-3d-wrap">
+        <div class="lp-3d-copy">
+          <p class="lp-eyebrow">Harvest volume</p>
+          <h2 class="lp-h2">The season, one shape.</h2>
+          <p class="lp-lede pretty">
+            Each column is a month of approved harvest volume across every cooperative.
+            Turn it to see where the season rises and where it flattens out.
+          </p>
+
+          <p class="lp-3d-readout" data-readout>
+            {{ season_peak.label }} {{ season_peak.year }} · {{ season_peak.kg_label }} kg
+          </p>
+
+          <div class="lp-3d-meta">
+            <span class="lp-3d-hint">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8M8 12l3-3M8 12l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+              Drag to turn &middot; arrow keys step through months
+            </span>
+            <a class="lp-card-link" href="{% url 'analytics:prices' %}">See price trends &rarr;</a>
+          </div>
+        </div>
+
+        <div class="lp-3d" data-scene tabindex="0"
+             role="group"
+             aria-label="Interactive three-dimensional chart of monthly harvest volume."
+             aria-describedby="season-data">
+          <div class="lp-3d-stage" data-stage>
+            <span class="lp-3d-shadow" aria-hidden="true"></span>
+            <div class="lp-3d-scene" data-plane>
+              {% for month in season %}
+                <div class="lp-3d-bar {% if month.peak %}is-peak{% endif %}"
+                     data-bar
+                     data-month="{{ month.label }} {{ month.year }}"
+                     data-kg="{{ month.kg_label }}"
+                     style="--i:{{ forloop.counter0 }}; --h:{{ month.pct }}">
+                  <span class="lp-3d-face lp-3d-front" aria-hidden="true"></span>
+                  <span class="lp-3d-face lp-3d-left" aria-hidden="true"></span>
+                  <span class="lp-3d-face lp-3d-side" aria-hidden="true"></span>
+                  <span class="lp-3d-face lp-3d-top" aria-hidden="true"></span>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <p class="lp-3d-range" aria-hidden="true">
+            <span>{{ season.0.label }} {{ season.0.year }}</span>
+            <span class="lp-3d-total">{{ season_months }} months · {{ season_total_label }} kg approved</span>
+            <span>{{ season_last.label }} {{ season_last.year }}</span>
+          </p>
+        </div>
+      </div>
+
+      <ul class="sr-only" id="season-data">
+        <li>Peak month: {{ season_peak.label }} {{ season_peak.year }}, {{ season_peak.kg_label }} kilograms.</li>
+        {% for month in season %}
+          <li>{{ month.label }} {{ month.year }}: {{ month.kg_label }} kilograms.</li>
+        {% endfor %}
+      </ul>
     </section>
 
     <!-- dark contrast band -->
