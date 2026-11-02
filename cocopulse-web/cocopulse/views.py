@@ -11,7 +11,7 @@ def custom_404(request, exception=None):
 TEAM = [
     {
         "slug": "christopher",
-        "photo": "img/team/christopher.jpg",
+        "photo": "img/team/christopher.png",
         "name": "Christopher Lyod B. Mercado",
         "role": "Head / Lead Project Developer",
         "focus": "Architecture · Backend · Analytics",
@@ -23,7 +23,7 @@ TEAM = [
     },
     {
         "slug": "kenth",
-        "photo": "img/team/kenth.jpg",
+        "photo": "img/team/kenth.png",
         "name": "Kenth Justine B. Sumalinab",
         "role": "Assistant Developer & Researcher",
         "focus": "Modules · Data gathering · Validation",
@@ -35,7 +35,7 @@ TEAM = [
     },
     {
         "slug": "maria",
-        "photo": "img/team/maria.jpg",
+        "photo": "img/team/maria.png",
         "name": "Maria Stefani Celine A. Dela Salde",
         "role": "UI/UX, Tester & Researcher",
         "focus": "Design system · Testing · Privacy",

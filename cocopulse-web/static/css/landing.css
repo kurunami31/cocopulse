@@ -533,7 +533,19 @@
 }
 .ab-photo {
   display: block; width: 100%; aspect-ratio: 4 / 3.5;
-  object-fit: cover; object-position: center 16%; background: var(--surface-2);
+  object-fit: cover; object-position: center 14%;
+  /* The portraits are cut out of their studio background, so the card shows
+     through behind them. A quiet green wash marks the frame without becoming a
+     second panel — and in dark mode it replaces the white studio backdrop that
+     used to glare out of the card. */
+  background:
+    radial-gradient(92% 72% at 50% 2%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 74%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface-2)), var(--surface-3));
+}
+.dark .ab-photo {
+  background:
+    radial-gradient(92% 72% at 50% 2%, rgba(96, 176, 138, .18), rgba(96, 176, 138, 0) 74%),
+    linear-gradient(180deg, #1c312a, #16261f);
 }
 .ab-member-body { padding: 17px 19px 21px; }
 .ab-name { font-size: 15px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }

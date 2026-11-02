@@ -21,21 +21,30 @@
     </div>
     <div class="overflow-x-auto ledger">
       <table class="table">
-        <thead><tr><th>Farm</th><th>Date</th><th class="num">Volume (kg)</th><th>Variety</th><th></th></tr></thead>
+        <thead><tr><th>Farm</th><th>Date</th><th class="num">Volume (kg)</th><th class="col-sm-hide">Variety</th><th></th></tr></thead>
         <tbody>
         {% for r in harvests %}
           <tr>
             <td class="font-medium">{{ r.farm }}</td>
-            <td class="muted">{{ r.date }}</td>
+            <td class="muted">
+              <span class="col-sm-hide">{{ r.date }}</span>
+              <span class="col-sm-only">{{ r.date|date:"j M" }}</span>
+            </td>
             <td class="num">{{ r.volume_kg }}</td>
-            <td class="muted">{{ r.variety }}</td>
-            <td>
+            <td class="muted col-sm-hide">{{ r.variety }}</td>
+            <td class="q-act">
               <div class="flex justify-end gap-1">
                 <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'approved' %}">{% csrf_token %}
-                  <button class="btn btn-sm btn-outline">Approve</button>
+                  <button class="btn btn-sm btn-outline" aria-label="Approve" title="Approve">
+                    <svg class="q-act-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="q-act-label">Approve</span>
+                  </button>
                 </form>
                 <form method="post" action="{% url 'collection:set_status' 'harvest' r.pk 'rejected' %}">{% csrf_token %}
-                  <button class="btn btn-sm btn-danger">Reject</button>
+                  <button class="btn btn-sm btn-danger" aria-label="Reject" title="Reject">
+                    <svg class="q-act-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <span class="q-act-label">Reject</span>
+                  </button>
                 </form>
               </div>
             </td>
@@ -64,22 +73,33 @@
     </div>
     <div class="overflow-x-auto ledger">
       <table class="table">
-        <thead><tr><th>Cooperative</th><th>Date</th><th>Grade</th><th class="num">PHP/kg</th><th>Buyer</th><th></th></tr></thead>
+        <thead><tr><th>Cooperative</th><th>Date</th><th class="col-sm-hide">Grade</th><th class="num">PHP/kg</th><th class="col-sm-hide">Buyer</th><th></th></tr></thead>
         <tbody>
         {% for r in prices %}
           <tr>
-            <td class="font-medium">{{ r.cooperative }}</td>
-            <td class="muted">{{ r.date }}</td>
-            <td class="muted">{{ r.grade }}</td>
+            <td class="font-medium">{{ r.cooperative }}
+              <span class="col-sm-stack text-xs muted">{{ r.buyer|default:"—" }}</span>
+            </td>
+            <td class="muted">
+              <span class="col-sm-hide">{{ r.date }}</span>
+              <span class="col-sm-only">{{ r.date|date:"j M" }}</span>
+            </td>
+            <td class="muted col-sm-hide">{{ r.grade }}</td>
             <td class="num">{{ r.price_per_kg }}</td>
-            <td class="muted">{{ r.buyer|default:"—" }}</td>
-            <td>
+            <td class="muted col-sm-hide">{{ r.buyer|default:"—" }}</td>
+            <td class="q-act">
               <div class="flex justify-end gap-1">
                 <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'approved' %}">{% csrf_token %}
-                  <button class="btn btn-sm btn-outline">Approve</button>
+                  <button class="btn btn-sm btn-outline" aria-label="Approve" title="Approve">
+                    <svg class="q-act-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                    <span class="q-act-label">Approve</span>
+                  </button>
                 </form>
                 <form method="post" action="{% url 'collection:set_status' 'price' r.pk 'rejected' %}">{% csrf_token %}
-                  <button class="btn btn-sm btn-danger">Reject</button>
+                  <button class="btn btn-sm btn-danger" aria-label="Reject" title="Reject">
+                    <svg class="q-act-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    <span class="q-act-label">Reject</span>
+                  </button>
                 </form>
               </div>
             </td>
