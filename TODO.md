@@ -5,9 +5,31 @@
 - [ ] **Add more features for development** — to be scoped.
 - [ ] **Real-time market tracer** for coconut and copra yields/prices — live or near-live
       price feed with a moving chart and threshold alerts.
-- [ ] **Test** — full pass across every page, both themes, desktop + mobile.
-- [ ] **Find bugs & fix** — from that pass.
+- [ ] **Find bugs & fix** — from the deeper interaction pass below.
 - [ ] **Review changes** — read the diff end to end before the next milestone.
+
+## Testing log
+
+**Smoke sweep — done.** 16 routes checked in both themes at desktop width:
+
+`/` · `/about/` · `/profile/` · `/yield/` · `/price-trends/` · `/benchmarking/` ·
+`/collection/harvest/new/` · `/collection/price/new/` · `/collection/tree/new/` ·
+`/collection/import/` · `/collection/queue/` · `/collection/advisories/` ·
+`/collection/advisories/new/` · `/reports/` · `/admin/` · `/admin/collection/harvestrecord/`
+
+- 15/15 route and content assertions pass (landing vs dashboard split, sidebar/footer
+  link move, About Resources card, ledger markup)
+- 0 horizontal-overflow failures in light or dark
+- Admin ledger verified: 617px box holding 3,733px of rows, sticky header, pagination
+  outside the scroll area
+
+**Still to test** (the deeper pass):
+
+- Mobile widths (375 / 414) across the same routes
+- End-to-end flows: record harvest → approve → analytics updates; CSV import; report export
+- Keyboard-only traversal and focus order
+- Form validation and error states
+- Empty states on a freshly migrated database (before `seed_demo`)
 
 ## Done
 
