@@ -2,9 +2,9 @@
 
 ## Next up
 
-- [ ] **Review changes** — read the diff end to end before the next milestone.
-- [ ] **Keyboard-only pass** — tab through the record forms, the importer, the queue and the
-      reports, checking focus order, focus rings and Escape behaviour at every step.
+- Nothing queued. Everything on the list is built and tested; the remaining work is the
+  scope boundary recorded under Known gaps (external price feed, SMS gateway, REST API,
+  PostgreSQL).
 
 ## Testing log
 
@@ -64,10 +64,29 @@
   above "Source and documentation", and both read cleanly at 1280 and 375 in both themes.
   Double-encoded text introduced by a PowerShell rewrite (`Â·`, `â€”`, `â€™`) is repaired.
 
-**Still to test:** a keyboard-only pass through the forms and the modal-free flows.
+- Keyboard-only pass: sign-in and eleven more surfaces driven entirely from the keyboard —
+  landing and About, the dashboard, the three record forms, the importer, the validation
+  queue, reports and the market board. Tab order runs skip link → sidebar → page content with
+  no trap and no invisible stop; every stop shows the focus ring (`--ring`); Enter submits the
+  login form and the password prompt accepts Enter; Enter *and* Space toggle each sidebar
+  group; Escape closes the nav chip and the phone drawer, both returning focus to the control
+  that opened them. Two defects were found and fixed, below.
+- Change review: read the market board, nav chip and About work end to end. The board's
+  server-rendered `data-stamp` and the JSON row stamp are the same string, prices are
+  `decimal_places=2` so the template's `floatformat:2` and the script's `toFixed(2)` cannot
+  disagree, the poll stops itself on an expired session, and the pending/duplicate/scoping
+  rules hold. No correctness defects; the two fixed below were the only findings.
+
+**Still to test:** nothing outstanding for this milestone.
 
 ## Done
 
+- [x] **Sidebar groups told assistive tech nothing** — the collapsible Collect / Insights /
+      Output buttons switched an `is-open` class and turned a chevron but never set
+      `aria-expanded`, so a screen reader could not tell an open section from a closed one.
+      The state now travels with the toggle and is set on first paint, and the rail flyout no
+      longer leaves the expanded sidebar showing a closed chevron for a section that is open —
+      each group re-reads its own state when the flyout closes.
 - [x] **Live market board** — the dashboard opens with what buyers are paying today: one row
       per buyer, holding that buyer's latest approved quote, the quote before it and the change
       between the two, with a citywide or cooperative average above. A 60-second poll refreshes

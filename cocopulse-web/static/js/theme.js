@@ -50,8 +50,26 @@
     var key = group.getAttribute("data-key");
     group.classList.toggle("open", open);
     var btn = group.querySelector("[data-group-btn]");
-    if (btn) btn.classList.toggle("is-open", open);
+    if (btn) {
+      btn.classList.toggle("is-open", open);
+      // The chevron turns for sighted users; this carries the same state to
+      // assistive tech. Set it here so the first paint and every toggle agree.
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
     if (key) { groups[key] = open; }
+  }
+
+  /* The rail flyout marks one button at a time and strips the mark from every
+     other, which would leave the expanded sidebar showing a closed chevron for
+     sections that are actually open. Re-read each group's own state instead. */
+  function syncGroupButtons() {
+    document.querySelectorAll(".nav-group").forEach(function (group) {
+      var btn = group.querySelector("[data-group-btn]");
+      if (!btn) return;
+      var open = group.classList.contains("open");
+      btn.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
   }
 
   var hasSaved = Object.keys(groups).length > 0;
@@ -92,6 +110,9 @@
     flyoutOwner = null;
     if (flyout) flyout.classList.remove("show");
     markFlyoutOwner(null, false);
+    // Only the rail borrows the `is-open`/`aria-expanded` marks for its flyout;
+    // outside it they belong to the groups themselves.
+    if (!root.classList.contains("sidebar-collapsed")) syncGroupButtons();
   }
 
   function showFlyout(el) {
