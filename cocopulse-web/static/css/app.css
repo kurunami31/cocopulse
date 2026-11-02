@@ -437,6 +437,14 @@ input[type="file"] { max-width: 100%; }
 .table .num { font-variant-numeric: tabular-nums; text-align: right; }
 .table .muted { color: var(--muted); }
 
+/* Phones: 17px gutters on four columns eat 136px of a 339px card, leaving ~38px
+   of text per cell, so every value broke over three lines. Tighten the gutters
+   and let a table hide a column it can live without. */
+@media (max-width: 640px) {
+  .table thead th, .table tbody td { padding-left: 12px; padding-right: 12px; }
+  .table .col-sm-hide { display: none; }
+}
+
 /* Ledger: keeps long record lists to a fixed height instead of growing the page */
 .ledger { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; }
 .ledger-short { max-height: 320px; }

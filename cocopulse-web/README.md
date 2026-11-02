@@ -13,7 +13,7 @@ analytics for cooperatives in Mati City.
 - Analytics engine (pandas): yield per hectare, monthly production, price trends,
   price by buyer, farm benchmarking
 - Dashboard with Chart.js charts
-- Reports: Excel export (yield, prices)
+- Reports: Excel and PDF export (yield, prices)
 - Django admin for full data management
 - Role-based profiles (admin/analyst, cooperative officer, agency)
 
@@ -56,12 +56,11 @@ cocopulse-web/
 ├─ registry/      cooperatives, farmers, farms
 ├─ collection/    data entry, import, validation, advisories
 ├─ analytics/     pandas computations, dashboard, charts
-├─ reports/       report records and Excel export
+├─ reports/       report records and Excel + PDF export
 └─ templates/     Tailwind + Chart.js pages
 ```
 
 ## Not yet implemented
 
-- SMS dispatch (stubbed) and PDF reports (Excel is implemented)
+- SMS dispatch (still stubbed)
 - PostgreSQL (uses SQLite locally)
-- Fine-grained per-cooperative data filtering

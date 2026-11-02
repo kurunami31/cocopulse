@@ -98,8 +98,15 @@ class Command(BaseCommand):
                     farms.append(farm)
 
         # ---- 12 months of records ----
+        # Calendar months, not 30-day steps: stepping by 30 days drifts the
+        # series and silently skips a month (there was no February at all),
+        # which then looks like a gap in the charts and the PDF.
         start = date(2025, 11, 1)
-        months = [start + timedelta(days=30 * i) for i in range(12)]
+        months = []
+        for offset in range(12):
+            year = start.year + (start.month - 1 + offset) // 12
+            month = (start.month - 1 + offset) % 12 + 1
+            months.append(date(year, month, 1))
 
         for farm in farms:
             base = random.uniform(300, 900)

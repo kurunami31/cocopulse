@@ -4,7 +4,6 @@
 
 - [ ] **Real-time market tracer** for coconut and copra prices — needs a data-source
       decision first: manual daily entry, a scheduled CSV pull, or a public index.
-- [ ] **PDF report export** — reports export to Excel only; no PDF library is installed.
 - [ ] **Review changes** — read the diff end to end before the next milestone.
 
 ## Testing log
@@ -35,12 +34,32 @@
   Escape/scrim close restores the page. Desktop sidebar unchanged at 1280.
 - About hero: measured at 375/960/1152 in both themes — the mark block is centred on the copy
   column at desktop and stacks under it on phones, no overflow, both hero links hit-test clean.
+- PDF export: both documents fetched as `officer` (Badas), `officer2` (Dahican) and `admin`
+  (citywide) and parsed back with pypdf — one page each, `Page 1 of 1`, the cooperative's name
+  in the masthead, and the totals matching the dashboard (26,921 / 40,829 / 108,791 kg). The
+  filenames carry the cooperative slug. An empty dataset renders the "No approved harvest
+  records yet" / "No approved price records yet" copy instead of an empty table. A real click
+  in Chromium downloads `cocopulse_yield_badas-coconut-farmers-cooperative.pdf`.
+- Reports page: 1280 and 375, both themes, 0 overflow; all four export links hit-test clean
+  and the log below them is filtered to the signed-in officer's cooperative.
+- Price report: the 12-month table now runs November 2025 → October 2026 with no missing
+  month. The old seed stepped 30 days at a time, which drifted and skipped February entirely.
 
-**Still to test:** PDF export and real-time data (both unbuilt), plus a keyboard-only pass
-through the forms and the modal-free flows.
+**Still to test:** real-time data (unbuilt), plus a keyboard-only pass through the forms and
+the modal-free flows.
 
 ## Done
 
+- [x] **PDF report export** — the two reports now come as a printable A4 PDF built with
+      ReportLab, not just a spreadsheet: a masthead, scope and provenance, three headline
+      figures, the farm or month table, and buyer averages padded with the month-on-month
+      change. Pages are numbered ("Page 1 of 1") and the footer carries the city. Figures
+      round half-up so the paper and the screen never disagree by one; an empty dataset
+      prints a sentence instead of a blank table. The export log records the cooperative,
+      and an officer only sees their own exports. `reportlab>=4.0` added to requirements.
+- [x] **Demo seed skipped February** — the twelve months were generated as 30-day steps from
+      1 November, so the dates drifted (two records in December, none in February) and the
+      charts and PDF showed a gap that looked like a bug. Seeded by calendar month now.
 - [x] **Mobile drawer was unreachable** — `.shell` set `z-index: 1`, which trapped the
       sidebar and the scrim in their own stacking context: the page-level scrim (z 55) painted
       over the open drawer (z 60), so every tap on a menu item landed on the scrim and merely
