@@ -196,6 +196,13 @@
   padding: 38px 28px 30px;
 }
 .lp-foot-grid { display: grid; gap: 26px; max-width: 1104px; margin-inline: auto; }
+/* On phones the four groups read as two columns: the brand leads full width,
+   Resources and Project sit side by side, and the privacy note closes it. */
+@media (max-width: 799px) {
+  .lp-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; }
+  .lp-foot-grid > div:first-child { grid-column: 1 / -1; }
+  .lp-foot-grid > div:last-child { grid-column: 1 / -1; }
+}
 @media (min-width: 800px) { .lp-foot-grid { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) auto; gap: 32px; } }
 .lp-foot .lp-brand { color: #efece6; }
 .lp-foot .lp-brand b { font-size: 15px; }
@@ -279,3 +286,33 @@
 .ab-res-card svg { flex: none; margin-top: 2px; color: var(--accent); }
 .ab-res-title { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.015em; }
 .ab-res-note { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- About page typography ---------- */
+/* Running prose is justified so every block keeps clean left and right edges.
+   Hyphenation keeps the wider gaps out of the narrow columns. Titles, labels
+   and short values stay flush-left where justification would add nothing. */
+.ab-page .lp-hero-sub,
+.ab-page .lp-lede,
+.ab-page .ab-bio,
+.ab-page .ab-stage-text,
+.ab-page .lp-adv-text {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.ab-page .lp-adv-item { align-items: stretch; }  /* let the text fill the column so it can justify */
+.ab-page .ab-bio { text-wrap: initial; }        /* pretty-wrapping fights justification */
+
+/* anchor targets clear the floating nav when a link jumps to them */
+.ab-page [id] { scroll-margin-top: 96px; }
+
+/* the copy sits on a consistent left rail; headings, ledes and grids line up */
+.ab-page .lp-hero-sub,
+.ab-page .lp-lede { padding-left: 0; }
+
+/* On small screens the hero actions stack. Centre that stack so the quiet
+   "How the service works" link under the pill's arrow reads as deliberate. */
+@media (max-width: 640px) {
+  .ab-page .lp-hero-actions { justify-content: center; text-align: center; }
+}
