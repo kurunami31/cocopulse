@@ -311,8 +311,9 @@
 .ab-page .lp-hero-sub,
 .ab-page .lp-lede { padding-left: 0; }
 
-/* On small screens the hero actions stack. Centre that stack so the quiet
-   "How the service works" link under the pill's arrow reads as deliberate. */
+/* On small screens the hero actions stack. Centre that stack so the quiet link
+   under the pill's arrow ("How the service works" / "How it works") reads as
+   deliberate on both public pages. */
 @media (max-width: 640px) {
-  .ab-page .lp-hero-actions { justify-content: center; text-align: center; }
+  .lp-hero-actions { justify-content: center; text-align: center; }
 }
