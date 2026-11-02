@@ -74,3 +74,30 @@ def about(request):
 def profile(request):
     """Account page. Deliberately separate from the theme control."""
     return render(request, "profile.html")
+
+
+AUDIENCE = [
+    ("Cooperative officers", "Encode harvest and price records during normal collection visits, then review what the numbers show."),
+    ("Farmers", "Receive short, plain advisories by text on when to sell and which farms need replanting first."),
+    ("Buyers and processors", "See supply patterns across the season instead of pricing blind."),
+    ("PCA and the City Agriculture Office", "Get farm-level data that matches what the province reports nationally."),
+]
+
+
+def landing(request):
+    """Public entry page for visitors who are not signed in."""
+    return render(
+        request,
+        "landing.html",
+        {"stages": STAGES, "audience": AUDIENCE},
+    )
+
+
+def home(request):
+    """`/` shows the landing to visitors and the dashboard to signed-in users,
+    so existing links to the dashboard keep working unchanged."""
+    if request.user.is_authenticated:
+        from analytics.views import dashboard
+
+        return dashboard(request)
+    return landing(request)

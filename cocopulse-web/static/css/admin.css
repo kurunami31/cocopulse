@@ -422,6 +422,28 @@ table thead th.sorted a:link, table thead th.sorted a:visited,
 table thead th.sorted .text,
 #result_list thead th.sorted .text { color: var(--cp-ink) !important; }
 
+/* Long change lists scroll inside a ledger instead of growing the page, the same
+   pattern the app uses for its record tables. Pagination stays outside the scroll
+   area so it is always reachable. */
+#changelist .results {
+  max-height: min(66vh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#changelist .results table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--cp-surface);
+}
+#changelist .results::-webkit-scrollbar { width: 10px; }
+#changelist .results::-webkit-scrollbar-thumb {
+  background: var(--cp-line-strong);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
 /* module rows: clearer link targets and row rhythm */
 .module td a:link, .module td a:visited { color: var(--cp-accent); }
 .module td a:hover { color: var(--cp-accent-hover); }

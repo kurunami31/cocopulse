@@ -10,6 +10,8 @@ admin.site.site_title = "CocoPulse Admin"
 admin.site.index_title = "Data management"
 
 urlpatterns = [
+    # "/" is handled here first: landing for visitors, dashboard once signed in.
+    path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("profile/", views.profile, name="profile"),
     path("admin/", admin.site.urls),

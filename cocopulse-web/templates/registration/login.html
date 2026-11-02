@@ -21,9 +21,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=11">
-  <script src="{% static 'js/effects.js' %}?v=11" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=11" defer></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=12">
+  <script src="{% static 'js/effects.js' %}?v=12" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=12" defer></script>
   <style>
     .auth { min-height: 100dvh; display: grid; place-items: center; padding: 26px; }
     .auth-panel { width: 100%; max-width: 410px; position: relative; z-index: 1; }
@@ -79,7 +79,10 @@
         </div>
       </div>
 
-      <p class="text-xs text-subtle mt-4 text-center">Data handled under the Data Privacy Act of 2012 (RA 10173).</p>
+      <p class="text-xs text-subtle mt-4 text-center">
+        Data handled under the Data Privacy Act of 2012 (RA 10173). ·
+        <a href="{% url 'about' %}" style="color:var(--muted)">About CocoPulse</a>
+      </p>
     </div>
   </main>
 </body>

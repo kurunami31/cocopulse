@@ -262,7 +262,26 @@ body {
 .content { flex: 1; padding: 22px 18px 44px; }
 @media (min-width: 1024px) { .content { padding: 26px 30px 60px; } }
 .wrap { max-width: 1240px; margin-inline: auto; }
-.footer { padding: 26px 18px 22px; font-size: 11.5px; color: var(--subtle); }
+.footer { padding: 30px 18px 26px; font-size: 11.5px; color: var(--subtle); }
+
+/* Footer: brand, the page-level links, and the legal note. Kept to three
+   groups on purpose — a four-column link farm is noise. */
+.footer-grid { display: grid; gap: 20px; }
+@media (min-width: 880px) {
+  .footer-grid { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1.4fr); align-items: start; }
+}
+.footer-brand { display: flex; align-items: flex-start; gap: 10px; }
+.footer-mark img { width: 24px; height: 24px; display: block; }
+.footer-name { display: block; font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -.015em; }
+.footer-tag { display: block; margin-top: 3px; max-width: 44ch; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.footer-links a { color: var(--muted); text-decoration: none; transition: color .15s var(--ease); }
+.footer-links a:hover { color: var(--accent); }
+.footer-note { display: flex; flex-direction: column; gap: 4px; }
+.footer-copy { color: var(--muted); }
+@media (min-width: 880px) {
+  .footer-note { text-align: right; align-items: flex-end; }
+}
 
 .h1 { font-size: 25px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
 .h2 { font-size: 14.5px; font-weight: 600; letter-spacing: -.015em; }
@@ -316,6 +335,18 @@ body {
 .fact-grid { display: grid; gap: 14px 20px; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); }
 .fact-label { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--subtle); }
 .fact-value { font-size: 13px; margin-top: 3px; }
+
+.resource-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.resource {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 13px 14px; border-radius: var(--r-md);
+  background: var(--surface-2); color: var(--ink); text-decoration: none;
+  transition: background .16s var(--ease), transform .16s var(--ease);
+}
+.resource:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.resource svg { flex: none; margin-top: 2px; color: var(--accent); }
+.resource-title { display: block; font-size: 13.5px; font-weight: 550; }
+.resource-note { display: block; font-size: 11.5px; color: var(--subtle); margin-top: 2px; }
 
 .stage-list { display: flex; flex-direction: column; gap: 0; }
 .stage-row { display: flex; gap: 13px; padding: 11px 0; }
@@ -602,6 +633,66 @@ html.gsap-ready [data-reveal] { opacity: 0; }
 .mb-item:hover, .mb-item:active { color: var(--ink); }
 .mb-item.is-active { color: var(--accent-ink); background: var(--accent-soft); }
 @media (max-width: 1023px) { .content { padding-bottom: 88px; } }
+
+/* ============================================================
+   Landing page (public)
+   ============================================================ */
+.lp { position: relative; z-index: 1; min-height: 100dvh; }
+.lp-nav {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 12px;
+  height: 64px; padding: 0 20px;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+.lp-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+.lp-brand img { width: 26px; height: 26px; display: block; }
+.lp-brand b { font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+.lp-brand .wm-pulse { color: var(--accent); font-style: italic; }
+.lp-nav nav { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.lp-nav nav a { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: var(--r-md); }
+.lp-nav nav a:hover { color: var(--ink); background: var(--surface-3); }
+
+.lp-main { max-width: 1140px; margin-inline: auto; padding: 0 20px 64px; }
+
+/* hero fits the first screen: headline, one line of subtext, both CTAs */
+.lp-hero { display: grid; gap: 30px; padding: 44px 0 52px; align-items: center; }
+@media (min-width: 960px) {
+  .lp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); gap: 48px; padding: 58px 0 66px; }
+}
+.lp-hero h1 {
+  font-size: clamp(30px, 5.1vw, 45px);
+  line-height: 1.04; letter-spacing: -.038em; font-weight: 600;
+  text-wrap: balance;
+}
+.lp-hero .lede { margin-top: 15px; font-size: 15px; max-width: 46ch; }
+.lp-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.lp-note { margin-top: 16px; font-size: 11.5px; color: var(--subtle); }
+
+.lp-shot { border-radius: var(--r-xl); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-pop); }
+.lp-shot img { display: block; width: 100%; height: auto; }
+
+.lp-sec { padding: 42px 0; }
+.lp-sec > h2 { font-size: 20px; font-weight: 600; letter-spacing: -.024em; }
+.lp-sec > .lede { margin-top: 8px; }
+.lp-split { display: grid; gap: 26px; margin-top: 22px; }
+@media (min-width: 900px) { .lp-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 48px; } }
+
+.lp-list { display: flex; flex-direction: column; }
+.lp-row { display: flex; gap: 13px; padding: 15px 0; }
+.lp-row + .lp-row { border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent); }
+.lp-num {
+  flex: 0 0 23px; height: 23px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.lp-row-title { font-size: 13.5px; font-weight: 550; }
+.lp-row-text { font-size: 12.75px; color: var(--muted); margin-top: 2px; }
+
+.lp-foot { padding: 28px 20px 40px; font-size: 11.5px; color: var(--subtle); }
+.lp-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.lp-foot a { color: var(--muted); text-decoration: none; }
+.lp-foot a:hover { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .aurora::before, .aurora::after, .shine::after { animation: none !important; }
