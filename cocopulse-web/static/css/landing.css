@@ -197,18 +197,20 @@
 }
 .lp-foot-grid { display: grid; gap: 26px; max-width: 1104px; margin-inline: auto; }
 /* On phones the four groups read as two columns: the brand leads full width,
-   Resources and Project sit side by side, and the privacy note closes it. */
+   Resources and Project sit side by side, and the privacy note closes it.
+   Every block is centred so the stacked footer balances as one column. */
 @media (max-width: 799px) {
-  .lp-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; }
+  .lp-foot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
   .lp-foot-grid > div:first-child { grid-column: 1 / -1; }
   .lp-foot-grid > div:last-child { grid-column: 1 / -1; }
 
-  /* the brand and the privacy note are full-width, so centre them */
-  .lp-foot-grid > div:first-child,
-  .lp-foot-grid > div:last-child { text-align: center; }
-  .lp-foot-grid > div:first-child .lp-brand { justify-content: center; }
-  .lp-foot-grid > div:first-child .lp-foot-tag,
-  .lp-foot-grid > div:last-child .lp-foot-note { margin-inline: auto; }
+  .lp-foot-grid > div { text-align: center; }
+  .lp-foot-grid .lp-brand { justify-content: center; }
+  .lp-foot-grid .lp-foot-tag,
+  .lp-foot-grid .lp-foot-note { margin-inline: auto; }
+  /* the paired link columns get equal breathing room around their lists */
+  .lp-foot-grid > div:nth-child(2),
+  .lp-foot-grid > div:nth-child(3) { padding-inline: 6px; }
 }
 @media (min-width: 800px) { .lp-foot-grid { grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr)) auto; gap: 32px; } }
 .lp-foot .lp-brand { color: #efece6; }
