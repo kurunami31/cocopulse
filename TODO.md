@@ -15,6 +15,9 @@ Paused after the contrast/theme fixes. Pick these up next session.
 - [ ] **Test** — full pass across every page, both themes, desktop + mobile.
 - [ ] **Find bugs & fix** — from that pass.
 - [ ] **Review changes** — read the diff end to end before the next milestone.
+- [ ] **Admin page fixing and editing** — long change lists should use the same scrollable
+      ledger pattern as the app tables instead of growing the page, plus wider consistency
+      edits so the admin keeps matching the app.
 
 ## Known gaps (carried over)
 
