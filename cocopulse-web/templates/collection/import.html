@@ -17,6 +17,14 @@
     {% endfor %}
   </nav>
 
+  {% if scope_cooperative %}
+  <p class="scope-note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+    <span>This account imports for <b>{{ scope_cooperative.name }}</b> only. A row that belongs to
+      another cooperative is skipped and reported with its spreadsheet row number.</span>
+  </p>
+  {% endif %}
+
   <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:items-start">
 
     <div class="grid gap-4">

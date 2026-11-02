@@ -1,29 +1,47 @@
-"""Analytics engine for the CocoPulse service (pandas)."""
+"""Analytics engine for the CocoPulse service (pandas).
+
+Every function takes an optional ``cooperative``. Pass one and the numbers are
+that cooperative's alone; pass ``None`` and they are citywide. The views decide
+which one applies through ``accounts.scoping.cooperative_for``.
+"""
 import pandas as pd
 from django.db.models import Avg, Sum
 
+from accounts.scoping import FARM_PATH, HARVEST_PATH, narrow
 from collection.models import HarvestRecord, PriceRecord
-from registry.models import Cooperative, Farmer, Farm
+from registry.models import Cooperative, Farm, Farmer
 
 
-def kpis():
-    approved = HarvestRecord.objects.filter(status="approved")
-    approved_prices = PriceRecord.objects.filter(status="approved")
+def _harvests(cooperative=None, status="approved"):
+    return narrow(
+        HarvestRecord.objects.filter(status=status), cooperative, HARVEST_PATH
+    )
+
+
+def _prices(cooperative=None, status="approved"):
+    return narrow(
+        PriceRecord.objects.filter(status=status), cooperative, "cooperative"
+    )
+
+
+def kpis(cooperative=None):
+    approved = _harvests(cooperative)
+    approved_prices = _prices(cooperative)
     return {
-        "cooperatives": Cooperative.objects.count(),
-        "farmers": Farmer.objects.count(),
-        "farms": Farm.objects.count(),
+        "cooperatives": 1 if cooperative is not None else Cooperative.objects.count(),
+        "farmers": narrow(Farmer.objects.all(), cooperative, "cooperative").count(),
+        "farms": narrow(Farm.objects.all(), cooperative, FARM_PATH).count(),
         "approved_harvests": approved.count(),
-        "pending": HarvestRecord.objects.filter(status="pending").count()
-        + PriceRecord.objects.filter(status="pending").count(),
+        "pending": _harvests(cooperative, status="pending").count()
+        + _prices(cooperative, status="pending").count(),
         "total_volume_kg": float(approved.aggregate(s=Sum("volume_kg"))["s"] or 0),
         "avg_price": float(approved_prices.aggregate(a=Avg("price_per_kg"))["a"] or 0),
     }
 
 
-def yield_by_farm():
+def yield_by_farm(cooperative=None):
     rows = (
-        HarvestRecord.objects.filter(status="approved")
+        _harvests(cooperative)
         .values("farm_id", "farm__area_ha")
         .annotate(total_kg=Sum("volume_kg"))
     )
@@ -39,8 +57,8 @@ def yield_by_farm():
     return df.sort_values("yield_per_ha", ascending=False).reset_index(drop=True)
 
 
-def monthly_production():
-    rows = list(HarvestRecord.objects.filter(status="approved").values("date", "volume_kg"))
+def monthly_production(cooperative=None):
+    rows = list(_harvests(cooperative).values("date", "volume_kg"))
     df = pd.DataFrame(rows)
     if df.empty:
         return pd.DataFrame(columns=["month", "total_kg"])
@@ -55,8 +73,8 @@ def monthly_production():
     return g.sort_values("month").reset_index(drop=True)
 
 
-def price_trends():
-    rows = list(PriceRecord.objects.filter(status="approved").values("date", "price_per_kg"))
+def price_trends(cooperative=None):
+    rows = list(_prices(cooperative).values("date", "price_per_kg"))
     df = pd.DataFrame(rows)
     if df.empty:
         return pd.DataFrame(columns=["month", "avg_price"])
@@ -71,8 +89,8 @@ def price_trends():
     return g.sort_values("month").reset_index(drop=True)
 
 
-def price_by_buyer():
-    rows = list(PriceRecord.objects.filter(status="approved").values("buyer", "price_per_kg"))
+def price_by_buyer(cooperative=None):
+    rows = list(_prices(cooperative).values("buyer", "price_per_kg"))
     df = pd.DataFrame(rows)
     if df.empty:
         return pd.DataFrame(columns=["buyer", "avg_price", "records"])
@@ -85,8 +103,8 @@ def price_by_buyer():
     return g.sort_values("avg_price", ascending=False).reset_index(drop=True)
 
 
-def benchmarking():
-    df = yield_by_farm()
+def benchmarking(cooperative=None):
+    df = yield_by_farm(cooperative)
     if df.empty:
         return df
     df["percentile"] = (df["yield_per_ha"].rank(pct=True) * 100).round(1)

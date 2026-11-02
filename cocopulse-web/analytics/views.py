@@ -1,25 +1,29 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
+from accounts.scoping import cooperative_for
+
 from . import services
 
 
 @login_required
 def dashboard(request):
+    cooperative = cooperative_for(request.user)
     return render(
         request,
         "dashboard.html",
         {
-            "kpis": services.kpis(),
-            "production": services.monthly_production().to_dict("records"),
-            "price": services.price_trends().to_dict("records"),
+            "kpis": services.kpis(cooperative),
+            "production": services.monthly_production(cooperative).to_dict("records"),
+            "price": services.price_trends(cooperative).to_dict("records"),
         },
     )
 
 
 @login_required
 def yield_analysis(request):
-    df = services.yield_by_farm()
+    cooperative = cooperative_for(request.user)
+    df = services.yield_by_farm(cooperative)
     rows = df.to_dict("records")
     return render(
         request,
@@ -34,8 +38,9 @@ def yield_analysis(request):
 
 @login_required
 def price_trends(request):
-    trends = services.price_trends().to_dict("records")
-    buyers = services.price_by_buyer().to_dict("records")
+    cooperative = cooperative_for(request.user)
+    trends = services.price_trends(cooperative).to_dict("records")
+    buyers = services.price_by_buyer(cooperative).to_dict("records")
     return render(
         request,
         "analytics/prices.html",
@@ -50,7 +55,8 @@ def price_trends(request):
 
 @login_required
 def benchmarking(request):
-    df = services.benchmarking()
+    cooperative = cooperative_for(request.user)
+    df = services.benchmarking(cooperative)
     return render(
         request,
         "analytics/benchmarking.html",

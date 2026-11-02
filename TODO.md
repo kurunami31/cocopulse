@@ -4,7 +4,6 @@
 
 - [ ] **Real-time market tracer** for coconut and copra prices — needs a data-source
       decision first: manual daily entry, a scheduled CSV pull, or a public index.
-- [ ] **Per-cooperative data scoping** — officers currently see every cooperative.
 - [ ] **PDF report export** — reports export to Excel only; no PDF library is installed.
 - [ ] **Review changes** — read the diff end to end before the next milestone.
 
@@ -26,12 +25,41 @@
 - Exports: both XLSX downloads return a valid workbook (`PK` header, ~5 KB)
 - 3D season chart: drag, arrow-key stepping, Escape reset, hover readout, grow-in on scroll,
   reduced-motion fallback, light/dark, 375/414/768/1280
+- Scoping: 16 automated tests in `accounts/tests.py` (analyst, two officers, unassigned
+  officer, superuser). Verified live against the seeded demo — the same week shows
+  26,921 kg for Badas, 40,829 kg for Dahican and 108,791 kg for the analyst; the queue,
+  record forms, advisories, badge, yield table and both exports follow the same rule, and
+  an officer posting another cooperative's record id gets a 404 instead of a write.
+- Mobile menu: real touch taps in an emulated iPhone at 375 — the drawer opens from both the
+  hamburger and the bottom bar, every menu item hit-tests to itself, a tap navigates, and
+  Escape/scrim close restores the page. Desktop sidebar unchanged at 1280.
+- About hero: measured at 375/960/1152 in both themes — the mark block is centred on the copy
+  column at desktop and stacks under it on phones, no overflow, both hero links hit-test clean.
 
 **Still to test:** PDF export and real-time data (both unbuilt), plus a keyboard-only pass
 through the forms and the modal-free flows.
 
 ## Done
 
+- [x] **Mobile drawer was unreachable** — `.shell` set `z-index: 1`, which trapped the
+      sidebar and the scrim in their own stacking context: the page-level scrim (z 55) painted
+      over the open drawer (z 60), so every tap on a menu item landed on the scrim and merely
+      closed the drawer. The bottom bar (z 70) also covered the drawer's account footer. The
+      shell no longer creates a stacking context; the drawer sits at 80 and the scrim at 72,
+      above the bar and below the drawer. Taps now land on the item that was tapped.
+- [x] **About hero balance** — the wordmark sat alone in the right half with a large empty
+      area around it. It now sits on a quiet plate with a `Yield per farm · Copra price by
+      buyer · Field advisory` caption beneath, sized and centred to match the copy column.
+      On phones the pill CTA keeps one line (icon-only chip) and the caption loses its
+      separators when it wraps.
+- [x] **Per-cooperative data scoping** — an officer signed in to one cooperative sees only
+      that cooperative: dashboard totals, yield, prices, benchmarking, the validation queue,
+      the record forms (the farm and cooperative pickers shrink to their own), advisories,
+      the sidebar badge and both spreadsheet exports. Analysts, agency accounts and
+      superusers keep the citywide view; an officer with no cooperative assigned is left
+      unscoped rather than shown an empty application. Imports refuse rows belonging to
+      another cooperative and report the spreadsheet row number. The topbar names the
+      cooperative in view, and the export filename carries it too.
 - [x] **Multi-format data importer** — one page, six datasets (harvest, copra price, tree
       condition, weather, farmers, farms), CSV or XLSX. Each row is validated on its own;
       the report lists the spreadsheet row number and the reason for every skip, detects

@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.scoping import cooperative_for, narrow
+
 from . import importer
 from .forms import AdvisoryForm, HarvestForm, PriceForm, TreeConditionForm
 from .models import Advisory, HarvestRecord, PriceRecord
@@ -10,7 +12,8 @@ from .models import Advisory, HarvestRecord, PriceRecord
 
 @login_required
 def harvest_create(request):
-    form = HarvestForm(request.POST or None)
+    cooperative = cooperative_for(request.user)
+    form = HarvestForm(request.POST or None, cooperative=cooperative)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Harvest record saved and queued for validation.")
@@ -20,7 +23,8 @@ def harvest_create(request):
 
 @login_required
 def price_create(request):
-    form = PriceForm(request.POST or None)
+    cooperative = cooperative_for(request.user)
+    form = PriceForm(request.POST or None, cooperative=cooperative)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Price record saved and queued for validation.")
@@ -30,7 +34,8 @@ def price_create(request):
 
 @login_required
 def tree_create(request):
-    form = TreeConditionForm(request.POST or None)
+    cooperative = cooperative_for(request.user)
+    form = TreeConditionForm(request.POST or None, cooperative=cooperative)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Tree-condition record saved and queued for validation.")
@@ -40,7 +45,8 @@ def tree_create(request):
 
 @login_required
 def advisory_create(request):
-    form = AdvisoryForm(request.POST or None)
+    cooperative = cooperative_for(request.user)
+    form = AdvisoryForm(request.POST or None, cooperative=cooperative)
     if request.method == "POST" and form.is_valid():
         messages.success(request, "Advisory saved as draft. (SMS dispatch is stubbed.)")
         form.save()
@@ -50,18 +56,26 @@ def advisory_create(request):
 
 @login_required
 def advisories(request):
-    return render(request, "collection/advisories.html", {"advisories": Advisory.objects.all()[:50]})
+    cooperative = cooperative_for(request.user)
+    rows = narrow(Advisory.objects.all(), cooperative, "cooperative")
+    return render(request, "collection/advisories.html", {"advisories": rows[:50]})
 
 
 @login_required
 def queue(request):
+    cooperative = cooperative_for(request.user)
+    harvests = narrow(
+        HarvestRecord.objects.filter(status="pending"),
+        cooperative,
+        "farm__farmer__cooperative",
+    )
+    prices = narrow(
+        PriceRecord.objects.filter(status="pending"), cooperative, "cooperative"
+    )
     return render(
         request,
         "collection/queue.html",
-        {
-            "harvests": HarvestRecord.objects.filter(status="pending")[:50],
-            "prices": PriceRecord.objects.filter(status="pending")[:50],
-        },
+        {"harvests": harvests[:50], "prices": prices[:50]},
     )
 
 
@@ -69,11 +83,18 @@ def queue(request):
 def set_status(request, kind, pk, status):
     if request.method != "POST":
         return redirect("collection:queue")
-    model = {"harvest": HarvestRecord, "price": PriceRecord}.get(kind)
-    if model is None or status not in {"approved", "rejected", "pending"}:
+    spec = {
+        "harvest": (HarvestRecord, "farm__farmer__cooperative"),
+        "price": (PriceRecord, "cooperative"),
+    }.get(kind)
+    if spec is None or status not in {"approved", "rejected", "pending"}:
         messages.error(request, "Invalid action.")
         return redirect("collection:queue")
-    obj = get_object_or_404(model, pk=pk)
+    model, lookup = spec
+    cooperative = cooperative_for(request.user)
+    # Scoping lives in the lookup, so another cooperative's id is a 404 rather
+    # than a rejected action — the record simply is not in this user's queue.
+    obj = get_object_or_404(narrow(model.objects.all(), cooperative, lookup), pk=pk)
     obj.status = status
     obj.save()
     messages.success(request, f"Record #{pk} marked as {status}.")
@@ -92,6 +113,7 @@ def import_data(request):
     if kind not in importer.DATASETS:
         kind = importer.DEFAULT_KIND
 
+    cooperative = cooperative_for(request.user)
     result = None
     if request.method == "POST":
         upload = request.FILES.get("file")
@@ -99,7 +121,7 @@ def import_data(request):
             messages.error(request, "Choose a .csv or .xlsx file first.")
         else:
             try:
-                result = importer.run(kind, upload)
+                result = importer.run(kind, upload, cooperative=cooperative)
             except importer.FileError as exc:
                 messages.error(request, str(exc))
             else:
@@ -139,6 +161,7 @@ def import_data(request):
             "dataset": importer.DATASETS[kind],
             "datasets": importer.DATASETS,
             "result": result,
+            "scope_cooperative": cooperative,
         },
     )
 

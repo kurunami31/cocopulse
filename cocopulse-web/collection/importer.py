@@ -341,18 +341,32 @@ def _boolean(value) -> bool:
 
 @dataclass
 class Context:
+    # When an officer is limited to one cooperative, rows pointing anywhere else
+    # are refused with a plain reason instead of being written under a name the
+    # officer cannot see afterwards.
+    cooperative: Cooperative | None = None
     farms: dict = field(default_factory=dict)
     cooperatives: dict = field(default_factory=dict)
     farmers: dict = field(default_factory=dict)
     seen: set = field(default_factory=set)
 
+    def _outside(self, label: str, value, cooperative_id: int) -> None:
+        if self.cooperative is not None and cooperative_id != self.cooperative.pk:
+            raise RowError(
+                f"{label} {value} belongs to another cooperative. "
+                f"This account imports for {self.cooperative.name} only."
+            )
+
     def farm(self, row: dict) -> Farm:
         pk = _integer(row.get("farm_id"), "farm_id", minimum=1)
         if not self.farms:
-            self.farms = {f.pk: f for f in Farm.objects.select_related("farmer")}
+            self.farms = {
+                f.pk: f for f in Farm.objects.select_related("farmer")
+            }
         farm = self.farms.get(pk)
         if farm is None:
             raise RowError(f"farm_id {pk} does not exist in the registry.")
+        self._outside("farm_id", pk, farm.farmer.cooperative_id)
         return farm
 
     def cooperative(self, row: dict) -> Cooperative:
@@ -362,6 +376,7 @@ class Context:
         coop = self.cooperatives.get(pk)
         if coop is None:
             raise RowError(f"cooperative_id {pk} does not exist in the registry.")
+        self._outside("cooperative_id", pk, coop.pk)
         return coop
 
     def farmer(self, row: dict) -> Farmer:
@@ -371,6 +386,7 @@ class Context:
         farmer = self.farmers.get(pk)
         if farmer is None:
             raise RowError(f"farmer_id {pk} does not exist in the registry.")
+        self._outside("farmer_id", pk, farmer.cooperative_id)
         return farmer
 
 
@@ -628,7 +644,7 @@ def _frame(
 # Entry point
 # --------------------------------------------------------------------------
 
-def run(kind: str, upload) -> ImportResult:
+def run(kind: str, upload, cooperative=None) -> ImportResult:
     if kind not in DATASETS:
         raise FileError("Unknown import type.")
 
@@ -640,7 +656,7 @@ def run(kind: str, upload) -> ImportResult:
     )
 
     result = ImportResult(kind=kind, total=len(frame))
-    context = Context(seen=_seen_before(kind))
+    context = Context(seen=_seen_before(kind), cooperative=cooperative)
     handler = HANDLERS[kind]
 
     with transaction.atomic():

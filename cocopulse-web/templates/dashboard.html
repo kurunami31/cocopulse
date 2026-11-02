@@ -10,9 +10,9 @@
 {% block content %}
 <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
   <div class="card kpi" data-spotlight data-tilt data-reveal="0">
-    <span class="kpi-label">Cooperatives</span>
+    <span class="kpi-label">{% if scope_cooperative %}Cooperative{% else %}Cooperatives{% endif %}</span>
     <span class="kpi-value tnum"><span data-count="{{ kpis.cooperatives }}">{{ kpis.cooperatives }}</span></span>
-    <span class="kpi-note">Subscribed to the service</span>
+    <span class="kpi-note">{% if scope_cooperative %}Your cooperative only{% else %}Subscribed to the service{% endif %}</span>
   </div>
   <div class="card kpi" data-spotlight data-tilt data-reveal="1">
     <span class="kpi-label">Farmers</span>

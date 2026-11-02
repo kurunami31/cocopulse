@@ -57,6 +57,12 @@ class Command(BaseCommand):
         officer.set_password("officer123")
         officer.save()
 
+        # A second officer proves the scoping: each one only ever sees their own
+        # cooperative's records, even though both work in the same database.
+        officer2, _ = User.objects.get_or_create(username="officer2")
+        officer2.set_password("officer123")
+        officer2.save()
+
         agency, _ = User.objects.get_or_create(username="agency")
         agency.set_password("agency123")
         agency.save()
@@ -71,6 +77,7 @@ class Command(BaseCommand):
 
         Profile.objects.update_or_create(user=admin, defaults={"role": "admin", "cooperative": None})
         Profile.objects.update_or_create(user=officer, defaults={"role": "officer", "cooperative": coops[0]})
+        Profile.objects.update_or_create(user=officer2, defaults={"role": "officer", "cooperative": coops[1]})
         Profile.objects.update_or_create(user=agency, defaults={"role": "agency", "cooperative": None})
 
         # ---- farmers + farms ----
@@ -140,4 +147,6 @@ class Command(BaseCommand):
             f"{len(farms)} farms, {HarvestRecord.objects.count()} harvest records, "
             f"{PriceRecord.objects.count()} price records."
         ))
-        self.stdout.write("Logins: admin/admin123  officer/officer123  agency/agency123")
+        self.stdout.write(
+            "Logins: admin/admin123  officer/officer123  officer2/officer123  agency/agency123"
+        )
