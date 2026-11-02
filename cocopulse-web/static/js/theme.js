@@ -68,13 +68,30 @@
   /* ---------------- flyout (rail) ---------------- */
   var flyout = document.createElement("div");
   flyout.className = "nav-flyout";
-  flyout.setAttribute("role", "tooltip");
+  flyout.setAttribute("role", "menu");
   document.body.appendChild(flyout);
+
   var flyoutTimer = null;
+  var flyoutOwner = null;
+  var flyoutPinned = false; // clicked open: survives the pointer leaving
+
+  function markFlyoutOwner(el, on) {
+    document.querySelectorAll("[data-group-btn].is-open").forEach(function (b) {
+      b.classList.remove("is-open");
+      b.setAttribute("aria-expanded", "false");
+    });
+    if (on && el) {
+      el.classList.add("is-open");
+      el.setAttribute("aria-expanded", "true");
+    }
+  }
 
   function hideFlyout() {
     clearTimeout(flyoutTimer);
+    flyoutPinned = false;
+    flyoutOwner = null;
     if (flyout) flyout.classList.remove("show");
+    markFlyoutOwner(null, false);
   }
 
   function showFlyout(el) {
@@ -84,10 +101,9 @@
     var html = "";
 
     if (group) {
-      var title = el.getAttribute("data-label") || "";
-      html += '<div class="fl-title">' + title + "</div>";
+      html += '<div class="fl-title">' + (el.getAttribute("data-label") || "") + "</div>";
       group.querySelectorAll(".nav-link").forEach(function (a) {
-        html += '<a href="' + a.getAttribute("href") + '"' +
+        html += '<a role="menuitem" href="' + a.getAttribute("href") + '"' +
           (a.classList.contains("is-active") ? ' class="is-active"' : "") + ">" +
           (a.getAttribute("data-label") || a.textContent.trim()) + "</a>";
       });
@@ -99,6 +115,8 @@
     flyout.style.left = r.right + 10 + "px";
     flyout.style.top = Math.max(8, Math.min(r.top - 4, window.innerHeight - 260)) + "px";
     flyout.classList.add("show");
+    flyoutOwner = el;
+    markFlyoutOwner(el, true);
   }
 
   /* ---------------- search ---------------- */
@@ -157,6 +175,11 @@
   document.addEventListener("click", function (e) {
     var t;
 
+    // clicking anywhere else dismisses a pinned rail dropdown
+    if (flyoutPinned && !e.target.closest(".nav-flyout") && !e.target.closest("[data-group-btn]")) {
+      hideFlyout();
+    }
+
     if ((t = e.target.closest("[data-theme-toggle]"))) {
       e.preventDefault();
       var next = root.classList.contains("dark") ? "light" : "dark";
@@ -174,15 +197,19 @@
     }
 
     if ((t = e.target.closest("[data-group-btn]"))) {
-      var group = t.closest(".nav-group");
+      e.preventDefault();
+      // In the rail the sidebar stays collapsed and the group opens as a dropdown.
       if (isRail()) {
-        // in the rail, a group opens the sidebar at that section
-        try { localStorage.setItem(SIDEBAR_KEY, "expanded"); } catch (err) {}
-        applySidebar(false);
-        setGroup(group, true);
-      } else {
-        setGroup(group, !group.classList.contains("open"));
+        if (flyoutPinned && flyoutOwner === t) {
+          hideFlyout();
+        } else {
+          flyoutPinned = true;
+          showFlyout(t);
+        }
+        return;
       }
+      var group = t.closest(".nav-group");
+      setGroup(group, !group.classList.contains("open"));
       saveGroups();
       return;
     }
@@ -221,11 +248,14 @@
   /* ---------------- rail flyout wiring ---------------- */
   document.querySelectorAll(".nav-group-btn, .nav-link").forEach(function (el) {
     el.addEventListener("pointerenter", function () {
-      if (!isRail()) return;
+      if (!isRail() || flyoutPinned) return;
       clearTimeout(flyoutTimer);
       flyoutTimer = setTimeout(function () { showFlyout(el); }, 90);
     });
-    el.addEventListener("pointerleave", hideFlyout);
+    el.addEventListener("pointerleave", function () {
+      if (flyoutPinned) return; // a clicked-open dropdown waits to be dismissed
+      hideFlyout();
+    });
   });
   document.querySelector(".nav") && document.querySelector(".nav").addEventListener("scroll", hideFlyout);
 

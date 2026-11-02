@@ -1,0 +1,19 @@
+{% load static %}
+<header class="lp-nav">
+  <a class="lp-brand" href="{% url 'home' %}">
+    <img src="{% static 'img/icon.png' %}" alt="">
+    <b><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></b>
+  </a>
+  <nav class="lp-nav-links">
+    <a class="lp-hide-sm {% if is_landing %}is-on{% endif %}"
+       href="{% if is_landing %}#how{% else %}{% url 'home' %}#how{% endif %}">How it works</a>
+    <a class="lp-hide-sm {% if request.path == '/about/' %}is-on{% endif %}"
+       href="{% url 'about' %}">About</a>
+    <button class="icon-btn theme-btn" data-theme-toggle aria-pressed="false"
+            title="Switch light or dark theme" aria-label="Switch light or dark theme">
+      <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+      <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+    </button>
+    <a class="btn btn-outline btn-sm" href="{% url 'login' %}">Sign in</a>
+  </nav>
+</header>

@@ -1,121 +1,193 @@
-{% extends "base.html" %}
 {% load static %}
-{% block title %}About · CocoPulse Analytics{% endblock %}
-{% block crumb %}System{% endblock %}
-{% block pagetitle %}About this project{% endblock %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f2">
+  <title>About · CocoPulse Analytics</title>
+  <meta name="description" content="The people and the method behind CocoPulse Analytics — coconut yield and copra price analytics for Mati City, Davao Oriental.">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("cocopulse-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=17">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=17">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="{% static 'js/effects.js' %}?v=17" defer></script>
+  <script src="{% static 'js/motion.js' %}?v=17" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=17" defer></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<a href="#main" class="skip-link">Skip to content</a>
 
-{% block content %}
-<section class="card card-pad about-hero" data-spotlight data-reveal="0">
-  <span class="about-logo logo-swap">
-    <img class="logo-light" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
-    <img class="logo-dark" src="{% static 'img/logo-dark.png' %}" alt="CocoPulse Analytics">
-  </span>
-  <div>
-    <h2 class="h1" style="font-size:22px">Coconut yield and price analytics for Mati City</h2>
-    <p class="about-lede mt-2 pretty">
-      CocoPulse Analytics measures coconut farm performance and copra prices for the
-      coconut-growing community of Davao Oriental. It records yield, tree condition,
-      weather and selling prices, then returns the findings to cooperatives and
-      agencies as reports, text-message advisories and a dashboard — so farmers
-      negotiate with knowledge instead of guessing.
-    </p>
-    <div class="flex flex-wrap gap-2 mt-4">
-      <a class="btn btn-primary btn-sm" href="{% url 'analytics:dashboard' %}" data-magnetic>Open dashboard</a>
-      <a class="btn btn-outline btn-sm" href="{% url 'collection:queue' %}">Validation queue</a>
-    </div>
-  </div>
-</section>
+<div class="lp">
+  {% include "partials/public_nav.html" %}
 
-<section class="card mt-4" data-reveal="1">
-  <div class="card-head"><h2 class="h2">Project facts</h2></div>
-  <div class="card-pad">
-    <div class="fact-grid">
-      {% for label, value in facts %}
+  <main id="main" class="lp-shell">
+
+    <!-- hero -->
+    <section class="lp-hero">
+      <div class="lp-hero-inner">
         <div>
-          <div class="fact-label">{{ label }}</div>
-          <div class="fact-value">{{ value }}</div>
+          <span class="ab-eyebrow">About the project</span>
+          <h1>Coconut yield and price analytics for Mati City.</h1>
+          <p class="lp-hero-sub pretty">
+            CocoPulse Analytics measures coconut farm performance and copra prices for the
+            coconut-growing community of Davao Oriental. It records yield, tree condition,
+            weather and selling prices, then returns the findings to cooperatives and
+            agencies as reports, advisories and a dashboard — so farmers negotiate with
+            knowledge instead of guessing.
+          </p>
+          <div class="lp-hero-actions">
+            <a class="lp-pill" href="{% url 'analytics:dashboard' %}" data-magnetic>
+              <span class="lp-pill-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10l9-6 9 6v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+                Cooperatives
+              </span>
+              <span class="lp-pill-text">Open your dashboard</span>
+              <span class="lp-pill-go" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+            <a class="lp-quiet" href="#stages">How the service works</a>
+          </div>
         </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
 
-<section class="mt-4">
-  <h2 class="h2 mb-3">The team</h2>
-  <div class="team-grid">
-    {% for m in team %}
-      <article class="card team-card" data-spotlight data-tilt data-reveal="{{ forloop.counter0 }}">
-        <img class="team-photo" src="{% static m.photo %}" alt="Portrait of {{ m.name }}">
-        <div class="card-pad">
-          <div class="team-name">{{ m.name }}</div>
-          <div class="team-role">{{ m.role }}</div>
-          <div class="team-focus">{{ m.focus }}</div>
-          <p class="team-bio pretty">{{ m.bio }}</p>
+        <div class="ab-hero-logo logo-swap">
+          <img class="logo-light" src="{% static 'img/logo.png' %}" alt="CocoPulse Analytics">
+          <img class="logo-dark" src="{% static 'img/logo-dark.png' %}" alt="CocoPulse Analytics">
         </div>
-      </article>
-    {% endfor %}
-  </div>
-</section>
+      </div>
+    </section>
 
-<section class="card mt-4" data-reveal="2">
-  <div class="card-head">
-    <div>
-      <h2 class="h2">How the service works</h2>
-      <p class="text-xs text-subtle">Five stages, from the farm record to the agency report</p>
-    </div>
-  </div>
-  <div class="card-pad">
-    <div class="stage-list">
-      {% for title, text in stages %}
-        <div class="stage-row">
-          <span class="stage-num">{{ forloop.counter }}</span>
+    <!-- project facts -->
+    <section class="lp-sec">
+      <h2 class="lp-h2">Project facts</h2>
+      <div class="ab-facts">
+        {% for label, value in facts %}
+          <div class="ab-fact" data-reveal="{{ forloop.counter0 }}">
+            <div class="ab-fact-label">{{ label }}</div>
+            <div class="ab-fact-value">{{ value }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- team -->
+    <section class="lp-sec">
+      <h2 class="lp-h2">The team</h2>
+      <p class="lp-lede pretty">
+        Three researchers from the BS Information Technology program, each holding a slice
+        of the build as well as a slice of the research.
+      </p>
+      <div class="ab-team">
+        {% for m in team %}
+          <article class="ab-member" data-spotlight data-reveal="{{ forloop.counter0 }}">
+            <img class="ab-photo" src="{% static m.photo %}" alt="Portrait of {{ m.name }}">
+            <div class="ab-member-body">
+              <div class="ab-name">{{ m.name }}</div>
+              <div class="ab-role">{{ m.role }}</div>
+              <div class="ab-focus">{{ m.focus }}</div>
+              <p class="ab-bio pretty">{{ m.bio }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- stages -->
+    <section class="lp-sec" id="stages">
+      <div class="lp-adv">
+        <div>
+          <h2 class="lp-h2">How the service works</h2>
+          <p class="lp-lede pretty">
+            Five stages, from the farm record to the agency report. Each stage is a small,
+            checkable step rather than a black box.
+          </p>
+        </div>
+        <div class="ab-stages">
+          {% for title, text in stages %}
+            <div class="ab-stage" data-reveal="{{ forloop.counter0 }}">
+              <span class="ab-stage-num">{{ forloop.counter }}</span>
+              <span>
+                <span class="ab-stage-title">{{ title }}</span>
+                <span class="ab-stage-text pretty">{{ text }}</span>
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- privacy -->
+    <section class="lp-sec" id="privacy">
+      <div class="lp-adv">
+        <div>
+          <h2 class="lp-h2">Records stay private</h2>
+          <p class="lp-lede pretty">
+            Farm production and income are sensitive. The service is built so that being
+            measured never means being exposed.
+          </p>
+        </div>
+        <div class="lp-adv-list">
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Consent before collection</span>
+            <span class="lp-adv-text">Cooperative staff sign a data-sharing agreement that says how records will be used.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Aggregate in every report</span>
+            <span class="lp-adv-text">Published figures cover a group. No single farm can be identified from them.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Scoped access</span>
+            <span class="lp-adv-text">Officers see their own cooperative, not the whole province.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Every action logged</span>
+            <span class="lp-adv-text">Imports, edits and exports are written to an audit trail under RA 10173.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- resources -->
+    <section class="lp-sec">
+      <h2 class="lp-h2">Source and documentation</h2>
+      <div class="ab-res">
+        <a class="ab-res-card" href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener" data-magnetic data-reveal="0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
           <span>
-            <span class="stage-title">{{ title }}</span>
-            <span class="stage-text pretty">{{ text }}</span>
+            <span class="ab-res-title">Documentation</span>
+            <span class="ab-res-note">Setup, module map and CSV import format</span>
           </span>
-        </div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
+        </a>
+        <a class="ab-res-card" href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener" data-magnetic data-reveal="1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span>
+            <span class="ab-res-title">Report an issue</span>
+            <span class="ab-res-note">Bugs, wrong figures, missing features</span>
+          </span>
+        </a>
+      </div>
+    </section>
 
-<section class="card mt-4" data-reveal="3">
-  <div class="card-head">
-    <div>
-      <h2 class="h2">Resources</h2>
-      <p class="text-xs text-subtle">Source, documentation and issue reporting</p>
-    </div>
-  </div>
-  <div class="card-pad">
-    <div class="resource-row">
-      <a class="resource" href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener" data-magnetic>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>
-        <span>
-          <span class="resource-title">Documentation</span>
-          <span class="resource-note">Setup, module map and CSV format</span>
-        </span>
-      </a>
-      <a class="resource" href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener" data-magnetic>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
-        <span>
-          <span class="resource-title">Report an issue</span>
-          <span class="resource-note">Bugs, wrong figures, missing features</span>
-        </span>
-      </a>
-    </div>
-  </div>
-</section>
+  </main>
 
-<section class="card mt-4" data-reveal="4">
-  <div class="card-head"><h2 class="h2">Data privacy</h2></div>
-  <div class="card-pad">
-    <p class="text-muted pretty" style="max-width:72ch">
-      The system handles farm production and income records, which are sensitive. Individual farm
-      records stay confidential and results are reported only in aggregate form, so no single
-      farmer can be identified from a published report. Cooperative staff are given access only
-      to their own cooperative, and every import, edit and export is written to an audit log.
-      Handling follows the Data Privacy Act of 2012 (RA 10173).
-    </p>
-  </div>
-</section>
-{% endblock %}
+  {% include "partials/public_foot.html" %}
+</div>
+</body>
+</html>

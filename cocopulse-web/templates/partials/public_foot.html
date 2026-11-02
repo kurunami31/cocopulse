@@ -1,0 +1,39 @@
+{% load static %}
+<footer class="lp-foot">
+  <div class="lp-foot-grid">
+    <div>
+      <a class="lp-brand" href="{% url 'home' %}">
+        <img src="{% static 'img/icon.png' %}" alt="">
+        <b><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></b>
+      </a>
+      <p class="lp-foot-tag">Coconut yield and copra price analytics for Mati City, Davao Oriental.</p>
+    </div>
+
+    <div>
+      <h3>Resources</h3>
+      <ul>
+        <li><a href="{% url 'about' %}">About the project</a></li>
+        <li><a href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener">Documentation</a></li>
+        <li><a href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener">Report an issue</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>Project</h3>
+      <ul>
+        <li><a href="{% url 'about' %}">The team</a></li>
+        <li><span class="lp-foot-plain">BS Information Technology</span></li>
+        <li><span class="lp-foot-plain">Davao Oriental State University</span></li>
+      </ul>
+    </div>
+
+    <div>
+      <h3>Handling</h3>
+      <p class="lp-foot-note">Data handled under the Data Privacy Act of 2012 (RA 10173).</p>
+    </div>
+  </div>
+
+  <div class="lp-foot-bottom">
+    <span>© {% now "Y" %} CocoPulse Analytics · Mati City, Davao Oriental</span>
+  </div>
+</footer>

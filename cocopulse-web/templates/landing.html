@@ -23,117 +23,219 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=12">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=17">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=17">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="{% static 'js/effects.js' %}?v=12" defer></script>
-  <script src="{% static 'js/motion.js' %}?v=12" defer></script>
-  <script src="{% static 'js/theme.js' %}?v=12" defer></script>
+  <script src="{% static 'js/effects.js' %}?v=17" defer></script>
+  <script src="{% static 'js/motion.js' %}?v=17" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=17" defer></script>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
 <a href="#main" class="skip-link">Skip to content</a>
 
 <div class="lp">
-  <header class="lp-nav">
-    <a class="lp-brand" href="/">
-      <img src="{% static 'img/icon.png' %}" alt="">
-      <b><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></b>
-    </a>
-    <nav>
-      <a href="#how">How it works</a>
-      <a href="{% url 'about' %}">About</a>
-      <button class="icon-btn theme-btn" data-theme-toggle aria-pressed="false"
-              title="Switch light or dark theme" aria-label="Switch light or dark theme">
-        <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
-        <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-      </button>
-      <a class="btn btn-primary btn-sm ml-1" href="{% url 'login' %}" data-magnetic>Sign in</a>
-    </nav>
-  </header>
+  {% include "partials/public_nav.html" %}
 
-  <main id="main" class="lp-main">
+  <main id="main" class="lp-shell">
+
+    <!-- hero: copy left, render bleeding off the tinted block -->
     <section class="lp-hero">
-      <div>
-        <h1>Know what your copra is worth.</h1>
-        <p class="lede pretty">
-          CocoPulse records coconut yield and copra prices for Mati City cooperatives,
-          checks the numbers, and turns them into advice farmers can act on.
-        </p>
-        <div class="lp-cta">
-          <a class="btn btn-primary" href="{% url 'login' %}" data-magnetic>Sign in</a>
-          <a class="btn btn-outline" href="#how">How it works</a>
-        </div>
-        <p class="lp-note">Built for cooperatives in Davao Oriental · Data Privacy Act of 2012 (RA 10173)</p>
-      </div>
-      <div class="lp-shot" data-reveal="0">
-        <img src="{% static 'img/dashboard-preview.png' %}"
-             alt="CocoPulse dashboard: cooperation and farm counts, total copra volume, average price, and charts of monthly production and copra price.">
-      </div>
-    </section>
-
-    <section class="lp-sec">
-      <div class="lp-split">
+      <div class="lp-hero-inner">
         <div>
-          <h2>Farmers sell blind.</h2>
-          <p class="lede mt-2 pretty">
-            Copra passes through several layers of traders before it reaches a processor. The farmer at
-            the start of that chain usually knows the least about the price, and the first offer is the
-            offer accepted. Yields vary farm to farm, but nobody keeps the record that would explain why.
+          <h1>Know what your copra is worth.</h1>
+          <p class="lp-hero-sub pretty">
+            CocoPulse records coconut yield and copra prices for Mati City cooperatives,
+            checks them against real records, and turns them into advice farmers can act on.
           </p>
-          <p class="lede mt-3 pretty">
-            CocoPulse puts measurement between the farm and the buyer: the same records a cooperative
-            already keeps, organised well enough to decide with.
-          </p>
-        </div>
-        <div class="lp-list">
-          {% for title, text in stages %}
-            <div class="lp-row">
-              <span class="lp-num">{{ forloop.counter }}</span>
-              <span>
-                <span class="lp-row-title">{{ title }}</span>
-                <span class="lp-row-text pretty">{{ text }}</span>
+          <div class="lp-hero-actions">
+            <a class="lp-pill" href="{% url 'login' %}" data-magnetic>
+              <span class="lp-pill-chip">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10l9-6 9 6v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+                Cooperatives
               </span>
-            </div>
-          {% endfor %}
+              <span class="lp-pill-text">Open your dashboard</span>
+              <span class="lp-pill-go" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              </span>
+            </a>
+            <a class="lp-quiet" href="#how">How it works</a>
+          </div>
+          <p class="lp-hero-note">Built for cooperatives in Davao Oriental · Data Privacy Act of 2012 (RA 10173)</p>
+        </div>
+
+        <div class="lp-hero-art" data-reveal="0">
+          <img src="{% static 'img/hero-3d.jpg' %}"
+               alt="A halved coconut showing its white flesh, a whole coconut, a jute sack of copra and a brass weighing scale.">
         </div>
       </div>
     </section>
 
-    <section class="lp-sec" id="how">
-      <h2>Who it is for</h2>
-      <div class="lp-list" style="margin-top:18px">
-        {% for title, text in audience %}
-          <div class="lp-row">
-            <span class="lp-num">{{ forloop.counter }}</span>
-            <span>
-              <span class="lp-row-title">{{ title }}</span>
-              <span class="lp-row-text pretty">{{ text }}</span>
-            </span>
+    <!-- two wide feature cards, each showing the real chart it describes -->
+    <section class="lp-sec">
+      <h2 class="lp-h2">Two numbers decide a copra season.</h2>
+      <p class="lp-lede pretty">
+        How much the farm produced, and what the buyer paid. CocoPulse keeps both, per farm and per month.
+      </p>
+
+      <div class="lp-cards">
+        <article class="lp-card" data-spotlight data-reveal="0">
+          <div class="lp-card-body">
+            <h3 class="lp-card-title">Yield, measured</h3>
+            <p class="lp-card-text pretty">
+              Harvest volumes per farm, turned into kilograms per hectare so two farms of
+              different sizes can finally be compared.
+            </p>
+            <a class="lp-card-link" href="{% url 'analytics:yield' %}">See yield analysis →</a>
           </div>
-        {% endfor %}
+          <div class="lp-card-shot">
+            <img src="{% static 'img/chart-yield.png' %}"
+                 alt="Bar chart of monthly coconut production in kilograms from November 2025 to September 2026.">
+          </div>
+        </article>
+
+        <article class="lp-card" data-spotlight data-reveal="1">
+          <div class="lp-card-body">
+            <h3 class="lp-card-title">Prices, tracked</h3>
+            <p class="lp-card-text pretty">
+              Copra buying prices recorded at each cooperative and arranged by month, so the
+              shape of the season is visible before it is over.
+            </p>
+            <a class="lp-card-link" href="{% url 'analytics:prices' %}">See price trends →</a>
+          </div>
+          <div class="lp-card-shot">
+            <img src="{% static 'img/chart-price.png' %}"
+                 alt="Line chart of average copra price per kilogram by month across the season.">
+          </div>
+        </article>
       </div>
     </section>
 
-    <section class="lp-sec">
-      <div class="card card-pad" data-spotlight data-reveal="0">
-        <h2 class="h2">Records stay private</h2>
-        <p class="text-muted mt-2 pretty" style="max-width:70ch">
-          Farm production and income records are sensitive. Individual farm records stay confidential and
-          results are reported only in aggregate, so no single farmer can be identified from a published
-          report. Officers see their own cooperative, and every import, edit and export is logged.
+    <!-- advantages: heading left, 2x2 right -->
+    <section class="lp-sec" id="how">
+      <div class="lp-adv">
+        <div>
+          <h2 class="lp-h2">Why cooperatives use it</h2>
+          <p class="lp-lede pretty">
+            It fits the work cooperatives already do. Officers keep their own phones, their own
+            forms and their own judgement — CocoPulse adds the record and the arithmetic.
+          </p>
+        </div>
+
+        <div class="lp-adv-list">
+          <div class="lp-adv-item">
+            <span class="lp-adv-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a9.5 9.5 0 0119 0"/><path d="M2 12.5h3M19 12.5h3"/><circle cx="12" cy="12.5" r="1.2"/></svg></span>
+            <span class="lp-adv-title">Works without signal</span>
+            <span class="lp-adv-text">Field forms queue on the phone and sync when coverage returns.</span>
+            <a class="lp-mini" href="{% url 'collection:harvest_new' %}">Record data</a>
+          </div>
+
+          <div class="lp-adv-item">
+            <span class="lp-adv-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></span>
+            <span class="lp-adv-title">No new hardware</span>
+            <span class="lp-adv-text">It runs in a browser. No tablets to buy, no installation visit.</span>
+            <a class="lp-mini" href="#records">How it works</a>
+          </div>
+
+          <div class="lp-adv-item">
+            <span class="lp-adv-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.2-2.8 7.6-7 9-4.2-1.4-7-4.8-7-9V6z"/><path d="M9.4 12.2l1.9 1.9 3.4-3.6"/></svg></span>
+            <span class="lp-adv-title">Aggregate by default</span>
+            <span class="lp-adv-text">Reports show groups. An individual farmer's income is never published.</span>
+            <a class="lp-mini" href="#privacy">Privacy note</a>
+          </div>
+
+          <div class="lp-adv-item">
+            <span class="lp-adv-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></span>
+            <span class="lp-adv-title">Checked before counted</span>
+            <span class="lp-adv-text">Nothing reaches a report until a reviewer approves the record.</span>
+            <a class="lp-mini" href="{% url 'collection:queue' %}">Validation</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- chip row: what it actually ingests -->
+    <section class="lp-sec lp-centered" id="records">
+      <h2 class="lp-h2">The records it works with</h2>
+      <p class="lp-lede pretty">
+        Nothing exotic. The files and notebooks a cooperative already keeps, imported once and
+        cleaned from then on.
+      </p>
+      <div class="lp-chips">
+        <span class="lp-chip">Point-of-sale exports</span>
+        <span class="lp-chip">Cooperative sales logs</span>
+        <span class="lp-chip">Copra price lists</span>
+        <span class="lp-chip">Inventory lists</span>
+        <span class="lp-chip">Weather notes</span>
+        <span class="lp-chip">Handwritten records</span>
+      </div>
+    </section>
+
+    <!-- dark contrast band -->
+    <section class="lp-dark" data-reveal="0">
+      <div>
+        <h2>Follow the price through the season.</h2>
+        <p class="pretty">
+          Monthly averages from every cooperative, so a low offer is visibly low instead of
+          just disappointing — and a good one is worth taking.
         </p>
+      </div>
+      <div class="lp-frame">
+        <img src="{% static 'img/dashboard-preview.png' %}"
+             alt="The CocoPulse dashboard showing farm counts, total copra volume, average price and the monthly production and price charts.">
+      </div>
+    </section>
+
+    <!-- privacy -->
+    <section class="lp-sec" id="privacy">
+      <div class="lp-adv">
+        <div>
+          <h2 class="lp-h2">Records stay private</h2>
+          <p class="lp-lede pretty">
+            Farm production and income are sensitive. The service is built so that being measured
+            never means being exposed.
+          </p>
+        </div>
+        <div class="lp-adv-list">
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Consent before collection</span>
+            <span class="lp-adv-text">Cooperative staff sign a data-sharing agreement that says how records will be used.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Aggregate in every report</span>
+            <span class="lp-adv-text">Published figures cover a group. No single farm can be identified from them.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Scoped access</span>
+            <span class="lp-adv-text">Officers see their own cooperative, not the whole province.</span>
+          </div>
+          <div class="lp-adv-item">
+            <span class="lp-adv-title">Every action logged</span>
+            <span class="lp-adv-text">Imports, edits and exports are written to an audit trail under RA 10173.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- final CTA -->
+    <section class="lp-sec lp-final lp-centered">
+      <h2 class="lp-h2">Start with the records you already keep.</h2>
+      <div class="lp-hero-actions" style="justify-content:center">
+        <a class="lp-pill" href="{% url 'login' %}" data-magnetic>
+          <span class="lp-pill-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10l9-6 9 6v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+            Cooperatives
+          </span>
+          <span class="lp-pill-text">Open your dashboard</span>
+          <span class="lp-pill-go" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+          </span>
+        </a>
       </div>
     </section>
   </main>
 
-  <footer class="lp-foot">
-    <div class="wrap">
-      <span><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span> Analytics · Mati City, Davao Oriental</span>
-      <a class="ml-auto" href="{% url 'about' %}">About the project</a>
-      <a href="{% url 'login' %}">Sign in</a>
-      <a href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener">Documentation</a>
-    </div>
-  </footer>
+  {% include "partials/public_foot.html" %}
 </div>
 </body>
 </html>

@@ -89,7 +89,7 @@ def landing(request):
     return render(
         request,
         "landing.html",
-        {"stages": STAGES, "audience": AUDIENCE},
+        {"stages": STAGES, "audience": AUDIENCE, "is_landing": True},
     )
 
 
