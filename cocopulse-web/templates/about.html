@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=33">
-  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=37">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=38">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="{% static 'js/effects.js' %}?v=21" defer></script>
   <script src="{% static 'js/motion.js' %}?v=21" defer></script>
@@ -101,7 +101,9 @@
       <p class="ab-app-note pretty">
         Runs in the browser on desktop and phone, in light or dark, and holds still when
         reduced motion is requested. Built with Django, SQLite, Tailwind CSS, Chart.js and
-        GSAP.
+        GSAP. A read-only API returns the same approved records to partner systems, so the
+        figures never have to be retyped. See the
+        <a href="{% url 'api_docs' %}">API reference</a>.
       </p>
     </section>
 

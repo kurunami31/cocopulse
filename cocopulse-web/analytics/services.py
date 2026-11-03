@@ -25,6 +25,15 @@ def _prices(cooperative=None, status="approved"):
     )
 
 
+def harvest_records(cooperative=None, status="approved"):
+    """The harvest queryset behind ``_harvests``, for callers that need to page it.
+
+    The API lists raw rows with ``limit`` and ``offset``, which a DataFrame
+    cannot express, so the queryset itself travels.
+    """
+    return _harvests(cooperative, status)
+
+
 def kpis(cooperative=None):
     approved = _harvests(cooperative)
     approved_prices = _prices(cooperative)

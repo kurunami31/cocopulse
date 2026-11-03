@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "collection",
     "analytics",
     "reports",
+    "api",
 ]
 
 MIDDLEWARE = [
@@ -75,3 +76,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
+
+# Read-only API: requests allowed per key per minute. Set to 0 to switch the
+# limit off (the tests do this to check the accounting on its own).
+API_THROTTLE_PER_MINUTE = 120

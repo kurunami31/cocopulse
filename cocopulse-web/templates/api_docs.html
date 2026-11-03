@@ -1,0 +1,141 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f2">
+  <title>API reference · CocoPulse Analytics</title>
+  <meta name="description" content="The read-only CocoPulse Analytics API: key authentication, endpoints and error codes.">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("cocopulse-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=33">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=38">
+  <script src="{% static 'js/effects.js' %}?v=21" defer></script>
+  <script src="{% static 'js/motion.js' %}?v=21" defer></script>
+  <script src="{% static 'js/theme.js' %}?v=27" defer></script>
+</head>
+<body class="ap-page">
+<div class="aurora" aria-hidden="true"></div>
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="lp">
+  {% include "partials/public_nav.html" %}
+
+  <main id="main" class="lp-shell">
+
+    <section class="lp-sec">
+      <span class="ab-eyebrow">Developers</span>
+      <h1 class="ap-title">Read the records your cooperative already owns.</h1>
+      <p class="lp-lede pretty">
+        The CocoPulse API serves the same approved harvest and copra price records the
+        dashboard shows, as read-only JSON. It is meant for the systems around the office —
+        a mobile field app, an intake script at the agency, a spreadsheet that pulls the
+        monthly average — so nobody has to retype a report.
+      </p>
+      <p class="ap-note pretty">
+        One key, one scope. A key bound to a cooperative reads only that cooperative; a key
+        with no cooperative reads the citywide dataset. Pending records never appear, and
+        every answer carries a <code class="mono">meta</code> block that names the scope it
+        was built from.
+      </p>
+
+      <div class="ap-code"><code>{{ sample }}</code></div>
+
+      <h2 class="lp-h2 ap-h2">Getting a key</h2>
+      <p class="lp-lede pretty">
+        Keys are issued from the server, never from the browser, and the token is printed
+        once. Only a hash of it is stored, so a lost token is replaced rather than
+        recovered.
+      </p>
+      <div class="ap-code"><code>python manage.py issue_api_key --name "Mati coop field app" --cooperative 1
+python manage.py issue_api_key --name "PCA intake script" --citywide</code></div>
+      <p class="ap-note pretty">
+        Send the token in either header. HTTPS is assumed in deployment; on a local demo the
+        key travels in clear text, so treat a demo token as disposable.
+      </p>
+      <div class="ap-code"><code>Authorization: Bearer cp_1f3c9a7d0b5e4c8d9a1f2b3c4d5e6f708192a3b4
+X-API-Key: cp_1f3c9a7d0b5e4c8d9a1f2b3c4d5e6f708192a3b4</code></div>
+
+      <h2 class="lp-h2 ap-h2">Endpoints</h2>
+      <p class="lp-lede pretty">
+        Everything is a GET. Anything else answers 405. List routes take
+        <code class="mono">limit</code> (default 50, maximum 200) and
+        <code class="mono">offset</code>; <code class="mono">harvests</code> also takes
+        <code class="mono">from</code> and <code class="mono">to</code> dates.
+      </p>
+      <table class="ap-eps">
+        <thead>
+          <tr>
+            <th scope="col">Method</th>
+            <th scope="col">Path</th>
+            <th scope="col">Returns</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for method, path, description in endpoints %}
+            <tr>
+              <td><span class="ap-method">{{ method }}</span></td>
+              <td><span class="ap-path">{{ path }}</span></td>
+              <td>{{ description }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h2 class="lp-h2 ap-h2">When something is wrong</h2>
+      <p class="lp-lede pretty">
+        Failures come back as JSON too, so a client never has to parse an HTML error page.
+        The shape is always
+        <code class="mono">{"error": {"code": "...", "message": "..."}}</code>.
+      </p>
+      <table class="ap-eps">
+        <thead>
+          <tr>
+            <th scope="col">Status</th>
+            <th scope="col">Code</th>
+            <th scope="col">When</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="ap-path">401</span></td><td><span class="ap-path">missing_key</span></td><td>No Authorization or X-API-Key header was sent.</td></tr>
+          <tr><td><span class="ap-path">401</span></td><td><span class="ap-path">malformed_key</span></td><td>The key is not in the expected <span class="mono">cp_</span> form.</td></tr>
+          <tr><td><span class="ap-path">401</span></td><td><span class="ap-path">unknown_key</span></td><td>The key does not match any issued key.</td></tr>
+          <tr><td><span class="ap-path">401</span></td><td><span class="ap-path">revoked_key</span></td><td>The key exists but has been switched off.</td></tr>
+          <tr><td><span class="ap-path">403</span></td><td><span class="ap-path">scope_denied</span></td><td>A cooperative key asked for a citywide-only route.</td></tr>
+          <tr><td><span class="ap-path">404</span></td><td><span class="ap-path">not_found</span></td><td>No route matches the path.</td></tr>
+          <tr><td><span class="ap-path">405</span></td><td><span class="ap-path">method_not_allowed</span></td><td>A verb other than GET was used.</td></tr>
+          <tr><td><span class="ap-path">429</span></td><td><span class="ap-path">rate_limited</span></td><td>More than 120 requests in a minute on one key.</td></tr>
+        </tbody>
+      </table>
+
+      <p class="ap-note pretty">
+        A bad <code class="mono">limit</code>, <code class="mono">offset</code> or date is a
+        <span class="mono">400</span> with the code
+        <code class="mono">bad_parameter</code>. Each successful call stamps
+        <code class="mono">last_used_at</code> and raises
+        <code class="mono">request_count</code> on the key, so an unused or noisy key can be
+        spotted and revoked from the admin.
+      </p>
+    </section>
+
+  </main>
+
+  {% include "partials/public_foot.html" %}
+</div>
+</body>
+</html>

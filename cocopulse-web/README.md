@@ -14,6 +14,7 @@ analytics for cooperatives in Mati City.
   price by buyer, farm benchmarking
 - Dashboard with Chart.js charts
 - Reports: Excel and PDF export (yield, prices)
+- Read-only JSON API (`/api/v1/`) with per-key scoping and a public reference at `/api/docs/`
 - Django admin for full data management
 - Role-based profiles (admin/analyst, cooperative officer, agency)
 
@@ -47,6 +48,29 @@ farm_id,date,volume_kg,variety
 1,2026-01-15,420.5,Mature
 ```
 
+## API
+
+A read-only JSON API over the same approved records. Issue a key on the server — the
+token is printed once and only its hash is stored.
+
+```bash
+python manage.py issue_api_key --name "Mati coop field app" --cooperative 1
+python manage.py issue_api_key --name "PCA intake script" --citywide
+
+curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/api/v1/market/
+```
+
+A key bound to a cooperative reads only that cooperative; a citywide key reads everything.
+Pending records are never returned, list routes take `limit`/`offset`, and `/api/docs/`
+documents every endpoint and error code. `seed_demo` prints two fixed demo keys for local
+use — revoke them before any real deployment.
+
+## Tests
+
+```bash
+python manage.py test          # 62 tests
+```
+
 ## Project layout
 
 ```
@@ -57,10 +81,12 @@ cocopulse-web/
 ├─ collection/    data entry, import, validation, advisories
 ├─ analytics/     pandas computations, dashboard, charts
 ├─ reports/       report records and Excel + PDF export
+├─ api/           read-only JSON API: keys, scope, docs page
 └─ templates/     Tailwind + Chart.js pages
 ```
 
 ## Not yet implemented
 
 - SMS dispatch (still stubbed)
+- An external copra price feed (the API serves approved records only)
 - PostgreSQL (uses SQLite locally)

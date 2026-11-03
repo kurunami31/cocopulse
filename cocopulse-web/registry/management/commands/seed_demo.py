@@ -1,4 +1,5 @@
 """Seed the database with realistic demo data for the CocoPulse prototype."""
+import hashlib
 import random
 from datetime import date, timedelta
 from decimal import Decimal
@@ -7,6 +8,7 @@ from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
 from accounts.models import Profile
+from api.models import ApiKey, hash_key
 from collection.models import (
     Advisory, HarvestRecord, PriceRecord, TreeConditionRecord, WeatherObservation,
 )
@@ -25,6 +27,19 @@ FARMER_NAMES = [
     "Ricardo Sarmiento", "Analyn Tacsuan", "Benny Omandam", "Cristy Laviña",
 ]
 BARANGAYS = ["Badas", "Dahican", "Central", "Matiao", "Sainz", "Tamisan"]
+
+
+def _demo_token(label):
+    """A fixed, obviously-fake token so a local demo can quote it in one line."""
+    secret = hashlib.sha256(f"cocopulse-demo-{label}".encode()).hexdigest()[:32]
+    prefix = hashlib.sha256(label.encode()).hexdigest()[:8]
+    return f"cp_{prefix}{secret}"
+
+
+DEMO_KEYS = {
+    "Demo citywide key (local only)": _demo_token("citywide"),
+    "Demo cooperative key (local only)": _demo_token("cooperative"),
+}
 
 
 class Command(BaseCommand):
@@ -157,3 +172,24 @@ class Command(BaseCommand):
         self.stdout.write(
             "Logins: admin/admin123  officer/officer123  officer2/officer123  agency/agency123"
         )
+
+        self._seed_api_keys(coops)
+
+    def _seed_api_keys(self, coops):
+        """One citywide key and one cooperative key, fixed so a demo can quote them."""
+        for label, cooperative in (("Demo citywide key (local only)", None),
+                                   ("Demo cooperative key (local only)", coops[0] if coops else None)):
+            token = DEMO_KEYS[label]
+            ApiKey.objects.get_or_create(
+                prefix=token[3:11],
+                defaults={
+                    "name": label,
+                    "key_hash": hash_key(token),
+                    "cooperative": cooperative,
+                    "note": "Seeded for local demos. Revoke before any real deployment.",
+                },
+            )
+        self.stdout.write("")
+        for label in DEMO_KEYS:
+            self.stdout.write(f"  API {label}: {DEMO_KEYS[label]}")
+        self.stdout.write("  Try:  curl -H \"Authorization: Bearer <token>\" http://127.0.0.1:8000/api/v1/")

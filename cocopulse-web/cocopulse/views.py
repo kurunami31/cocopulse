@@ -123,6 +123,27 @@ def about(request):
     )
 
 
+def api_docs(request):
+    """The public contract page for the read-only API."""
+    from api.views import ENDPOINTS
+
+    sample = (
+        'curl -H "Authorization: Bearer cp_1f3c9a7d'
+        + '0b5e4c8d9a1f2b3c4d5e6f708192a3b4" \\\n'
+        + '     https://your-host/api/v1/market/'
+    )
+    return render(
+        request,
+        "api_docs.html",
+        {
+            "endpoints": ENDPOINTS,
+            "sample": sample,
+            "market": public_market(),
+            "is_landing": False,
+        },
+    )
+
+
 @login_required
 def profile(request):
     """Account page. Deliberately separate from the theme control."""

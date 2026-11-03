@@ -13,9 +13,13 @@ urlpatterns = [
     # "/" is handled here first: landing for visitors, dashboard once signed in.
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
+    # The docs page lives above the API include so it wins the match on
+    # /api/docs/ before the JSON catch-all sees it.
+    path("api/docs/", views.api_docs, name="api_docs"),
     path("profile/", views.profile, name="profile"),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("api/", include("api.urls")),
     path("", include("analytics.urls")),
     path("collection/", include("collection.urls")),
     path("reports/", include("reports.urls")),

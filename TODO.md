@@ -2,9 +2,8 @@
 
 ## Next up
 
-- Nothing queued. Everything on the list is built and tested; the remaining work is the
-  scope boundary recorded under Known gaps (external price feed, SMS gateway, REST API,
-  PostgreSQL).
+- Nothing queued. The remaining work is the scope boundary recorded under Known gaps
+  (external price feed, SMS gateway, PostgreSQL deployment).
 
 ## Testing log
 
@@ -77,10 +76,37 @@
   disagree, the poll stops itself on an expired session, and the pending/duplicate/scoping
   rules hold. No correctness defects; the two fixed below were the only findings.
 
+- API automated: 36 tests in `api/tests.py` — key shapes and hashing, missing / malformed /
+  unknown / revoked keys, both auth headers, cooperative and citywide scope on every route,
+  the 403 on the registry for a scoped key, pending records staying out, paging bounds and
+  the 200 cap, bad `limit` / `offset` / date as 400, the 429, per-key counters, and a
+  CSRF-enforced POST.
+- API live: 28 checks over real HTTP against the demo server with a real token — 401s, the
+  index, citywide kpis (3 cooperatives, 108,790.5 kg) against scoped kpis (1 cooperative,
+  26,920.9 kg), the registry 403, the market board, paging meta, 400s, 405, JSON 404, the
+  `no-store` header, `X-API-Key`, and the docs page. One defect surfaced that the unit tests
+  could not: Django's CSRF middleware answered a POST with an HTML 403 before the view could
+  return its documented 405. The API is now CSRF-exempt — it never reads a session or a
+  cookie, so there is nothing for a cross-site request to borrow — and a
+  `Client(enforce_csrf_checks=True)` test now covers it.
+- API page: `/api/docs/` checked at 1280 and 375 in both themes, 0 overflow (375 scrollWidth
+  365), the endpoint and error tables stack on phones, and the footer link resolves.
+
 **Still to test:** nothing outstanding for this milestone.
 
 ## Done
 
+- [x] **Read-only API (v1)** — `/api/v1/` serves the same approved records the dashboard
+      shows as JSON, for the systems around the office rather than for a browser session. A
+      key is `cp_` + 8 hex + 32 hex; only its SHA-256 hash is stored, and the token is
+      printed once by `python manage.py issue_api_key`. Scope travels with the key: bound to
+      a cooperative it reads only that cooperative, unbound it reads the citywide dataset —
+      the same rule the browser session uses. Eight routes (`index`, `kpis`, `market`,
+      `prices`, `yield`, `harvests`, `advisories`, `cooperatives`), every one a GET, with
+      `limit`/`offset` paging, `from`/`to` date filters on harvests, a 120-request-per-minute
+      cap per key, and a `last_used_at` / `request_count` audit trail. Failures answer JSON
+      too, so a client never parses an HTML error page. The contract is published at
+      `/api/docs/` on the public shell, linked from the footer and from the About page.
 - [x] **Sidebar groups told assistive tech nothing** — the collapsible Collect / Insights /
       Output buttons switched an `is-open` class and turned a chevron but never set
       `aria-expanded`, so a screen reader could not tell an open section from a closed one.
@@ -166,10 +192,12 @@
 ## Known gaps
 
 - Market prices come from approved records; there is no external feed or scheduled pull yet.
-- SMS dispatch is stubbed (no gateway wired).
-- REST API not built.
+- SMS dispatch is stubbed (no gateway wired), so advisories stop at the draft.
 - SQLite locally; PostgreSQL for deployment.
-- No browser test suite runs in CI — the responsive and theme checks are done by hand.
+- The API is read-only and has no key-rotation UI: keys are issued and revoked from the
+  command line or the admin, not from the browser.
+- CI runs the Django checks and the full test suite (`.github/workflows/tests.yml`); the
+  responsive, theme and keyboard checks are still done by hand.
 
 ## Running locally
 
