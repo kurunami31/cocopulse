@@ -67,6 +67,10 @@ system with real SMS or external price feeds. Those are documented gaps.
   (citywide) → all cooperatives. Pending records never returned. The
   cooperative registry route refuses scoped keys (403).
 - **Auth** — `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+- **Key management** — signed-in staff issue, rotate and revoke keys at
+  `/api/keys/`. Rotation retires the old token and issues a replacement with the
+  same name and scope in one transaction; the new token is shown once. The
+  shell equivalent is `issue_api_key`.
 - **Docs** — `/api/docs/` public reference with endpoint tables, error codes,
   example responses. Linked from the footer and the About page.
 
@@ -192,8 +196,8 @@ farm rows create registry entries directly.
 
 ## API usage
 
-Issue a key on the server — the token is printed **once** and only its hash is
-stored.
+Staff can issue, rotate and revoke keys from the browser at `/api/keys/` —
+the token is shown **once** and only its hash is stored. The shell equivalent:
 
 ```bash
 # Cooperative-scoped key
@@ -227,7 +231,7 @@ any real deployment**.
 ## Tests
 
 ```bash
-python manage.py test          # 76 tests, ~45s on SQLite
+python manage.py test          # 87 tests, ~60s on SQLite
 ```
 
 Coverage by area:
@@ -235,7 +239,7 @@ Coverage by area:
 | Area | What is covered |
 |------|-----------------|
 | `analytics/tests.py` (10) | Market board: latest and previous quote per buyer, change, single-quote buyer, pending quotes excluded, scoped and citywide tallies, buyer-name matching, anonymous redirect, 405 on POST |
-| `api/tests.py` (36) | Key shapes and hashing, missing/malformed/unknown/revoked keys, both auth headers, cooperative and citywide scope on every route, 403 on the registry for scoped keys, paging bounds, bad parameters, 429, per-key counters, CSRF-exempt POST |
+| `api/tests.py` (47) | Key shapes and hashing, missing/malformed/unknown/revoked keys, both auth headers, cooperative and citywide scope on every route, 403 on the registry for scoped keys, paging bounds, bad parameters, 429, per-key counters, CSRF-exempt POST, and the staff key pages (issue, rotate, revoke, one-time token, 403 for non-staff) |
 | `accounts/tests.py` (16) | Analyst, two officers, unassigned officer and superuser across all scoped surfaces |
 | `collection/tests.py` (14) | SMS outbox: provider contract, sent/failed outcomes, idempotency, JSONL file output, unknown provider, the send view (POST only, scoping, non-SMS refusal, already-sent) and the command (dry run, batch, empty) |
 | Other apps | Forms, import validation, queue, reports, registry through the integration surfaces |
@@ -275,6 +279,7 @@ cocopulse-web/
 | `collection/importer.py` | `DATASETS` (six schemas), per-row validation, templates |
 | `reports/pdf.py` | ReportLab builders for the yield and price PDFs |
 | `api/auth.py` | Key parsing, auth headers, throttle |
+| `api/key_views.py` | Staff key management: issue, rotate, revoke |
 | `api/views.py` | Eight read-only endpoints, paging, error envelope |
 | `cocopulse/views.py` | `season_series()` — 12-month data (with fallback) for the landing 3D chart |
 
@@ -287,7 +292,6 @@ cocopulse-web/
 | **Live SMS gateway** | Interface shipped | Advisories dispatch through a provider (`console` or `file` out of the box). A real gateway is one `SMSProvider` subclass plus `SMS_PROVIDER=<name>` in the environment. |
 | **External price feed** | None | The market board reads approved `PriceRecord`s only. A scheduled pull or webhook is the natural addition. |
 | **PostgreSQL deployment** | Local SQLite only | Django 6.1 requires MySQL ≥ 8.4; the available server is 8.0.44. For MySQL, pin Django 5.2 LTS in a venv. |
-| **API key rotation UI** | CLI/admin only | `issue_api_key` and the admin issue/revoke keys; there is no browser UI. |
 | **CI visual / a11y gates** | Manual only | Responsive, theme and keyboard checks are hand-verified, not automated. |
 | **Coverage reporting** | Not configured | Tests pass, but there is no `coverage.py` run or badge. |
 | **Multi-worker throttle** | Documented limitation | Cache-backed counter is per process. |

@@ -58,9 +58,10 @@
 
       <h2 class="lp-h2 ap-h2">Getting a key</h2>
       <p class="lp-lede pretty">
-        Keys are issued from the server, never from the browser, and the token is printed
-        once. Only a hash of it is stored, so a lost token is replaced rather than
-        recovered.
+        Signed-in administrators issue, rotate and revoke keys at
+        <a href="/api/keys/">/api/keys/</a>. The token is shown once; only a hash of it is
+        stored, so a lost token is replaced rather than recovered. The same operations are
+        available on the server:
       </p>
       <div class="ap-code"><code>python manage.py issue_api_key --name "Mati coop field app" --cooperative 1
 python manage.py issue_api_key --name "PCA intake script" --citywide</code></div>

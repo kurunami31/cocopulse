@@ -77,11 +77,12 @@
   disagree, the poll stops itself on an expired session, and the pending/duplicate/scoping
   rules hold. No correctness defects; the two fixed below were the only findings.
 
-- API automated: 36 tests in `api/tests.py` — key shapes and hashing, missing / malformed /
+- API automated: 47 tests in `api/tests.py` — key shapes and hashing, missing / malformed /
   unknown / revoked keys, both auth headers, cooperative and citywide scope on every route,
   the 403 on the registry for a scoped key, pending records staying out, paging bounds and
-  the 200 cap, bad `limit` / `offset` / date as 400, the 429, per-key counters, and a
-  CSRF-enforced POST.
+  the 200 cap, bad `limit` / `offset` / date as 400, the 429, per-key counters, a
+  CSRF-enforced POST, and the staff key pages (issue, rotate, revoke, one-time token,
+  403 for non-staff).
 - API live: 28 checks over real HTTP against the demo server with a real token — 401s, the
   index, citywide kpis (3 cooperatives, 108,790.5 kg) against scoped kpis (1 cooperative,
   26,920.9 kg), the registry 403, the market board, paging meta, 400s, 405, JSON 404, the
@@ -97,13 +98,30 @@
   advisories page rendered the Send form for a draft, the view sent it (a
   `console-…` reference was recorded and the row moved to `sent`),
   `send_advisories --dry-run` listed the remaining draft without changing it, and the
-  real run sent it and reported `1 sent, 0 failed`. The full 76-test suite passes on
+  real run sent it and reported `1 sent, 0 failed`. The full suite then passed on
   Django 6.1.2 and on the pinned 5.2.20 LTS.
+- API keys: 11 tests in `api/tests.py` cover the staff page — issuing citywide and
+  scoped keys, the token being shown once, rotation carrying name/scope/note over,
+  the old token answering `revoked_key`, a revoked key refusing a second rotation,
+  revoke, POST-only actions, and the login/403 gates. A live pass through the real
+  view issued a key, showed its token once, rotated it (old token 401
+  `revoked_key`, replacement 200), revoked the replacement (401), and removed the
+  test rows. `manage.py check` and `makemigrations --check` were clean; the full
+  87-test suite passed on Django 6.1.2 and on the pinned 5.2.20 LTS.
 
 **Still to test:** nothing outstanding for this milestone.
 
 ## Done
 
+- [x] **API key management in the browser** — staff get `/api/keys/`, linked from
+      the System navigation and the profile page. The page lists every key with
+      its prefix, scope, status, last use and request count; it issues new keys,
+      rotates one into a replacement with the same name, cooperative and note in a
+      single transaction, and revokes with one click. The plaintext token is never
+      stored: it is held in the session for exactly one page load and then dropped,
+      matching the shell command. Rotating or revoking an already-inactive key is
+      refused rather than silently repeated. Signed-in non-staff accounts get a
+      403; visitors are sent to the login page.
 - [x] **SMS dispatch with a pluggable provider** — advisories no longer stop at
       `draft`. A `SMSProvider` interface has two local implementations:
       `console` prints the message and returns a fake reference, `file` appends
@@ -126,7 +144,8 @@
 - [x] **Read-only API (v1)** — `/api/v1/` serves the same approved records the dashboard
       shows as JSON, for the systems around the office rather than for a browser session. A
       key is `cp_` + 8 hex + 32 hex; only its SHA-256 hash is stored, and the token is
-      printed once by `python manage.py issue_api_key`. Scope travels with the key: bound to
+      shown once by the staff page at `/api/keys/` or by `python manage.py issue_api_key`.
+      Scope travels with the key: bound to
       a cooperative it reads only that cooperative, unbound it reads the citywide dataset —
       the same rule the browser session uses. Eight routes (`index`, `kpis`, `market`,
       `prices`, `yield`, `harvests`, `advisories`, `cooperatives`), every one a GET, with
@@ -222,8 +241,6 @@
 - SMS dispatch ships with local `console` and `file` providers; a live gateway (Semaphore,
   Twilio, ...) is one `SMSProvider` subclass plus `SMS_PROVIDER=<name>`.
 - SQLite locally; PostgreSQL for deployment.
-- The API is read-only and has no key-rotation UI: keys are issued and revoked from the
-  command line or the admin, not from the browser.
 - CI runs the Django checks and the full test suite (`.github/workflows/tests.yml`); the
   responsive, theme and keyboard checks are still done by hand.
 
