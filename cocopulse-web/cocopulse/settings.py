@@ -1,11 +1,30 @@
-"""Django settings for the CocoPulse Analytics web system (prototype)."""
+"""Django settings for the CocoPulse Analytics web system (prototype).
+
+Every deployment-sensitive value is read from the environment, with defaults
+that keep the local demo working without any setup. For a real deployment set
+DJANGO_SECRET_KEY, DJANGO_DEBUG=0 and DJANGO_ALLOWED_HOSTS=your.host.
+"""
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-cocopulse-dev-key-change-me-in-production"
-DEBUG = True
-ALLOWED_HOSTS = ["*"]
+
+def env_bool(name, default):
+    return os.environ.get(name, "1" if default else "0").strip().lower() in {
+        "1", "true", "yes", "on",
+    }
+
+
+SECRET_KEY = os.environ.get(
+    "DJANGO_SECRET_KEY", "django-insecure-cocopulse-dev-key-change-me-in-production"
+)
+DEBUG = env_bool("DJANGO_DEBUG", True)
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -80,3 +99,11 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 # Read-only API: requests allowed per key per minute. Set to 0 to switch the
 # limit off (the tests do this to check the accounting on its own).
 API_THROTTLE_PER_MINUTE = 120
+
+# SMS dispatch. The prototype ships two local providers: "console" prints the
+# message and returns a fake reference, "file" appends JSON lines to
+# SMS_OUTBOX_PATH. A real gateway is a drop-in subclass in collection/messaging.
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "console")
+SMS_OUTBOX_PATH = Path(
+    os.environ.get("SMS_OUTBOX_PATH", BASE_DIR / "var" / "sms-outbox.jsonl")
+)

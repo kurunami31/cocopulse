@@ -1,4 +1,6 @@
-Django>=5.0
+# Keep the local demo on Django 5.2 LTS: it installs cleanly and it is the
+# version that still supports MySQL 8.0 (Django 6.1 requires MySQL 8.4+).
+Django>=5.2,<6.0
 pandas>=2.0
 openpyxl>=3.1
 reportlab>=4.0
