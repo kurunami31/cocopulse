@@ -11,12 +11,12 @@
   <div class="card-head">
     <div>
       <h2 class="h2">Sent and drafted advisories</h2>
-      <p class="text-xs text-subtle">SMS dispatch is stubbed in this prototype</p>
+      <p class="text-xs text-subtle">SMS advisories are queued here and dispatched through the local outbox provider.</p>
     </div>
   </div>
   <div class="overflow-x-auto ledger ledger-short">
     <table class="table">
-      <thead><tr><th>Cooperative</th><th>Channel</th><th>Status</th><th>Message</th></tr></thead>
+      <thead><tr><th>Cooperative</th><th>Channel</th><th>Status</th><th>Message</th><th>Delivery</th></tr></thead>
       <tbody>
       {% for a in advisories %}
         <tr>
@@ -24,9 +24,21 @@
           <td class="muted">{{ a.channel }}</td>
           <td><span class="badge badge-neutral"><span class="dot"></span>{{ a.status }}</span></td>
           <td class="muted">{{ a.message|truncatechars:110 }}</td>
+          <td>
+            {% if a.status == "sent" %}
+              <span class="text-xs text-subtle">{{ a.date_sent|date:"M d, H:i" }}{% if a.provider_ref %} · {{ a.provider_ref }}{% endif %}</span>
+            {% elif a.channel == "SMS" %}
+              <form method="post" action="{% url 'collection:advisory_send' a.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-outline btn-sm" type="submit">Send</button>
+              </form>
+            {% else %}
+              <span class="text-xs text-subtle">Not an SMS advisory</span>
+            {% endif %}
+          </td>
         </tr>
       {% empty %}
-        <tr><td colspan="4">
+        <tr><td colspan="5">
           <div class="empty">
             <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></span>
             <span class="empty-title">No advisories yet</span>

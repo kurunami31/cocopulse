@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.scoping import cooperative_for, narrow
 
-from . import importer
+from . import importer, messaging
 from .forms import AdvisoryForm, HarvestForm, PriceForm, TreeConditionForm
 from .models import Advisory, HarvestRecord, PriceRecord
 
@@ -48,10 +48,36 @@ def advisory_create(request):
     cooperative = cooperative_for(request.user)
     form = AdvisoryForm(request.POST or None, cooperative=cooperative)
     if request.method == "POST" and form.is_valid():
-        messages.success(request, "Advisory saved as draft. (SMS dispatch is stubbed.)")
+        messages.success(
+            request, "Advisory saved as draft. Send it from the advisories list."
+        )
         form.save()
         return redirect("collection:advisories")
     return render(request, "collection/form.html", {"form": form, "title": "Compose advisory"})
+
+
+@login_required
+def advisory_send(request, pk):
+    """Dispatch one draft advisory and report what the provider returned."""
+    if request.method != "POST":
+        return redirect("collection:advisories")
+    cooperative = cooperative_for(request.user)
+    advisory = get_object_or_404(
+        narrow(Advisory.objects.all(), cooperative, "cooperative"), pk=pk
+    )
+    if advisory.channel != "SMS":
+        messages.error(request, "Only SMS advisories can be dispatched.")
+    elif advisory.status == "sent":
+        messages.info(request, f"Advisory #{pk} was already sent.")
+    else:
+        messaging.dispatch(advisory)
+        if advisory.status == "sent":
+            messages.success(request, f"Advisory #{pk} sent ({advisory.provider_ref}).")
+        else:
+            messages.error(
+                request, f"Advisory #{pk} failed: {advisory.error or 'unknown error'}"
+            )
+    return redirect("collection:advisories")
 
 
 @login_required

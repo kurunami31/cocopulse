@@ -67,13 +67,21 @@ class PriceRecord(StatusMixin):
 
 class Advisory(models.Model):
     CHANNELS = [("SMS", "SMS"), ("Meeting", "Cooperative Meeting"), ("Portal", "Web Portal")]
+    STATUSES = [("draft", "Draft"), ("sent", "Sent"), ("failed", "Failed")]
     cooperative = models.ForeignKey(
         "registry.Cooperative", on_delete=models.CASCADE, related_name="advisories"
     )
     message = models.TextField()
     channel = models.CharField(max_length=20, choices=CHANNELS, default="SMS")
+    # Optional mobile number; when blank the provider logs a "no-number" send,
+    # which is what the local console/file providers do for the demo.
+    recipient = models.CharField(max_length=40, blank=True)
     date_sent = models.DateTimeField(null=True, blank=True)
-    status = models.CharField(max_length=20, default="draft")
+    status = models.CharField(max_length=20, choices=STATUSES, default="draft")
+    # What the gateway returned (or why it refused), so a failed send is
+    # visible in the admin instead of silently lost.
+    provider_ref = models.CharField(max_length=120, blank=True)
+    error = models.TextField(blank=True)
 
     class Meta:
         ordering = ["-id"]

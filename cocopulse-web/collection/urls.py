@@ -13,4 +13,5 @@ urlpatterns = [
     path("queue/<str:kind>/<int:pk>/<str:status>/", views.set_status, name="set_status"),
     path("advisories/", views.advisories, name="advisories"),
     path("advisories/new/", views.advisory_create, name="advisory_new"),
+    path("advisories/<int:pk>/send/", views.advisory_send, name="advisory_send"),
 ]
