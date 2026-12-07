@@ -25,6 +25,12 @@ system with real SMS or external price feeds. Those are documented gaps.
   condition (responsive, touch-sized targets; no offline queue or sync).
 - **Validation queue** — officers approve/reject each record; only approved data
   enters analytics. Full audit trail (who approved, when, from which row).
+- **Advisory dispatch** — advice is composed as a draft, then sent through a
+  pluggable SMS provider. Two local providers ship: `console` prints the
+  message, `file` appends JSON lines to `var/sms-outbox.jsonl`. Each row keeps
+  its status, send time and provider reference; failures record the reason.
+  Send one from the advisories table, or batch with
+  `python manage.py send_advisories`.
 
 ### Import / export
 - **Six-dataset CSV/XLSX importer** — harvest, copra price, tree condition,
@@ -221,7 +227,7 @@ any real deployment**.
 ## Tests
 
 ```bash
-python manage.py test          # 62 tests, ~43s on SQLite
+python manage.py test          # 76 tests, ~45s on SQLite
 ```
 
 Coverage by area:
@@ -231,6 +237,7 @@ Coverage by area:
 | `analytics/tests.py` (10) | Market board: latest and previous quote per buyer, change, single-quote buyer, pending quotes excluded, scoped and citywide tallies, buyer-name matching, anonymous redirect, 405 on POST |
 | `api/tests.py` (36) | Key shapes and hashing, missing/malformed/unknown/revoked keys, both auth headers, cooperative and citywide scope on every route, 403 on the registry for scoped keys, paging bounds, bad parameters, 429, per-key counters, CSRF-exempt POST |
 | `accounts/tests.py` (16) | Analyst, two officers, unassigned officer and superuser across all scoped surfaces |
+| `collection/tests.py` (14) | SMS outbox: provider contract, sent/failed outcomes, idempotency, JSONL file output, unknown provider, the send view (POST only, scoping, non-SMS refusal, already-sent) and the command (dry run, batch, empty) |
 | Other apps | Forms, import validation, queue, reports, registry through the integration surfaces |
 
 CI (`.github/workflows/tests.yml`) runs on every push and PR to `main`:
@@ -277,7 +284,7 @@ cocopulse-web/
 
 | Gap | Status | Notes |
 |-----|--------|-------|
-| **SMS dispatch** | Stubbed | Advisories are created at `status="draft"`; no gateway is wired. The paper describes SMS as designed, not delivered. |
+| **Live SMS gateway** | Interface shipped | Advisories dispatch through a provider (`console` or `file` out of the box). A real gateway is one `SMSProvider` subclass plus `SMS_PROVIDER=<name>` in the environment. |
 | **External price feed** | None | The market board reads approved `PriceRecord`s only. A scheduled pull or webhook is the natural addition. |
 | **PostgreSQL deployment** | Local SQLite only | Django 6.1 requires MySQL ≥ 8.4; the available server is 8.0.44. For MySQL, pin Django 5.2 LTS in a venv. |
 | **API key rotation UI** | CLI/admin only | `issue_api_key` and the admin issue/revoke keys; there is no browser UI. |
@@ -288,18 +295,37 @@ cocopulse-web/
 
 ---
 
+## Configuration (environment variables)
+
+Defaults keep the local demo working untouched. For any real deployment:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | dev key | Replace before exposure — the default is deliberately insecure |
+| `DJANGO_DEBUG` | `1` | Set `0` in production |
+| `DJANGO_ALLOWED_HOSTS` | `*` | Comma-separated hostnames in production |
+| `SMS_PROVIDER` | `console` | `console` or `file` today; a gateway subclass later |
+| `SMS_OUTBOX_PATH` | `cocopulse-web/var/sms-outbox.jsonl` | Where the `file` provider writes |
+
+```powershell
+$env:DJANGO_DEBUG = "0"
+$env:DJANGO_SECRET_KEY = "<generated>"
+$env:DJANGO_ALLOWED_HOSTS = "cocopulse.example.org"
+```
+
 ## Requirements
 
 ```
-Django>=5.0
+Django>=5.2,<6.0
 pandas>=2.0
 openpyxl>=3.1
 reportlab>=4.0
 ```
 
-Python 3.11+ (tested on 3.13). The global install here is Django 6.1.2; the
-lower bound in `requirements.txt` means a fresh install pulls 6.x. If MySQL
-8.0 compatibility is needed, use a venv with `Django==5.2.*`.
+Python 3.11+ (tested on 3.13). Requirements pin Django to the 5.2 LTS line:
+it installs cleanly and it is the version that still supports MySQL 8.0
+(Django 6.1 requires MySQL 8.4+). A machine already running Django 6.x can
+still run the suite; the pin governs fresh installs and CI.
 
 ---
 

@@ -2,8 +2,9 @@
 
 ## Next up
 
-- Nothing queued. The remaining work is the scope boundary recorded under Known gaps
-  (external price feed, SMS gateway, PostgreSQL deployment).
+- Nothing queued. The remaining work is the scope boundary recorded under Known gaps:
+  an external price feed, a live SMS gateway behind the shipped provider interface,
+  and PostgreSQL deployment.
 
 ## Testing log
 
@@ -92,9 +93,35 @@
 - API page: `/api/docs/` checked at 1280 and 375 in both themes, 0 overflow (375 scrollWidth
   365), the endpoint and error tables stack on phones, and the footer link resolves.
 
+- SMS outbox: 14 automated tests in `collection/tests.py`, plus a live pass — the
+  advisories page rendered the Send form for a draft, the view sent it (a
+  `console-…` reference was recorded and the row moved to `sent`),
+  `send_advisories --dry-run` listed the remaining draft without changing it, and the
+  real run sent it and reported `1 sent, 0 failed`. The full 76-test suite passes on
+  Django 6.1.2 and on the pinned 5.2.20 LTS.
+
 **Still to test:** nothing outstanding for this milestone.
 
 ## Done
+
+- [x] **SMS dispatch with a pluggable provider** — advisories no longer stop at
+      `draft`. A `SMSProvider` interface has two local implementations:
+      `console` prints the message and returns a fake reference, `file` appends
+      one JSON line per send to `cocopulse-web/var/sms-outbox.jsonl`. Sending is
+      idempotent (a sent row is never re-sent), a provider failure marks the row
+      `failed` with the reason instead of stopping a batch, and every send
+      records its time and provider reference. Two entry points: a Send button
+      on the advisories table (POST, cooperative-scoped, SMS only) and
+      `python manage.py send_advisories [--provider] [--dry-run] [--limit]`.
+      14 tests in `collection/tests.py` cover the contract, both providers,
+      failures, the view and the command.
+- [x] **Deployment-safe settings and pinned requirements** — `SECRET_KEY`,
+      `DEBUG` and `ALLOWED_HOSTS` now read from `DJANGO_SECRET_KEY`,
+      `DJANGO_DEBUG` and `DJANGO_ALLOWED_HOSTS` with demo-friendly defaults, so
+      local runs need no setup and a real deployment needs no code edit.
+      `requirements.txt` pins `Django>=5.2,<6.0` (the LTS line that still
+      supports MySQL 8.0), and the SMS provider is configured through
+      `SMS_PROVIDER` / `SMS_OUTBOX_PATH`.
 
 - [x] **Read-only API (v1)** — `/api/v1/` serves the same approved records the dashboard
       shows as JSON, for the systems around the office rather than for a browser session. A
@@ -192,7 +219,8 @@
 ## Known gaps
 
 - Market prices come from approved records; there is no external feed or scheduled pull yet.
-- SMS dispatch is stubbed (no gateway wired), so advisories stop at the draft.
+- SMS dispatch ships with local `console` and `file` providers; a live gateway (Semaphore,
+  Twilio, ...) is one `SMSProvider` subclass plus `SMS_PROVIDER=<name>`.
 - SQLite locally; PostgreSQL for deployment.
 - The API is read-only and has no key-rotation UI: keys are issued and revoked from the
   command line or the admin, not from the browser.
