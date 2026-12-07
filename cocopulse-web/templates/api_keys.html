@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}API keys · CocoPulse Analytics{% endblock %}
+{% block crumb %}System{% endblock %}
+{% block pagetitle %}API keys{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'api_docs' %}">API reference</a>
+{% endblock %}
+
+{% block content %}
+{% if new_token %}
+<section class="card card-pad mb-4" data-reveal="0">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="badge badge-warn"><span class="dot"></span>Shown once</span>
+    <span class="text-xs text-subtle">Copy the token for <b>{{ new_token.name }}</b> now — only its hash is stored.</span>
+  </div>
+  <div class="scope-note mt-3">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+    <code class="mono" style="overflow-wrap:anywhere">{{ new_token.token }}</code>
+  </div>
+  <p class="text-xs text-subtle mt-3">
+    Send it as <code class="mono">Authorization: Bearer &lt;token&gt;</code> or
+    <code class="mono">X-API-Key: &lt;token&gt;</code>. Reloading this page drops it.
+  </p>
+</section>
+{% endif %}
+
+<div class="grid gap-4 lg:grid-cols-[1fr_minmax(0,360px)]">
+  <section class="card" data-reveal="1">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Issued keys</h2>
+        <p class="text-xs text-subtle">Rotate a key when its holder changes or it may have leaked. Revoking is immediate.</p>
+      </div>
+    </div>
+    <div class="overflow-x-auto ledger ledger-short">
+      <table class="table">
+        <thead>
+          <tr><th>Name</th><th>Prefix</th><th>Scope</th><th>Status</th><th>Last used</th><th>Calls</th><th class="text-right">Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for k in keys %}
+          <tr>
+            <td class="font-medium">
+              {{ k.name }}
+              {% if k.note %}<div class="text-xs text-subtle">{{ k.note }}</div>{% endif %}
+            </td>
+            <td><code class="mono text-xs">{{ k.prefix }}</code></td>
+            <td class="muted">{{ k.scope_label }}</td>
+            <td>
+              {% if k.is_active %}
+                <span class="badge badge-ok"><span class="dot"></span>active</span>
+              {% else %}
+                <span class="badge badge-bad"><span class="dot"></span>revoked</span>
+              {% endif %}
+            </td>
+            <td class="muted tnum">{{ k.last_used_at|date:"M j, Y · H:i"|default:"never" }}</td>
+            <td class="muted tnum">{{ k.request_count }}</td>
+            <td>
+              <div class="flex items-center justify-end gap-1">
+                {% if k.is_active %}
+                  <form method="post" action="{% url 'api:key_rotate' k.pk %}"
+                        onsubmit="return confirm('Rotate {{ k.prefix }}? The old token stops working immediately and a new one is shown once.')">
+                    {% csrf_token %}
+                    <button class="btn btn-outline btn-sm" type="submit">Rotate</button>
+                  </form>
+                  <form method="post" action="{% url 'api:key_revoke' k.pk %}"
+                        onsubmit="return confirm('Revoke {{ k.prefix }}? This cannot be undone.')">
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm" type="submit">Revoke</button>
+                  </form>
+                {% else %}
+                  <span class="text-xs text-subtle">retired</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">
+            <div class="empty">
+              <div class="empty-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+              </div>
+              <div class="empty-title">No API keys yet</div>
+              <div class="empty-text">Issue the first one with the form beside this table.</div>
+            </div>
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card h-fit" data-reveal="2">
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Issue a key</h2>
+        <p class="text-xs text-subtle">The token appears once, on the next page.</p>
+      </div>
+    </div>
+    <form method="post" action="{% url 'api:key_new' %}" class="card-pad">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+          {% if field.errors %}<span class="error-text">{{ field.errors|striptags }}</span>{% endif %}
+        </div>
+      {% endfor %}
+      <button class="btn btn-primary w-full" type="submit">Issue key</button>
+      <p class="help mt-3">
+        Keys are read-only. A scoped key sees only its cooperative; a citywide key
+        sees every cooperative, including the registry.
+      </p>
+    </form>
+  </section>
+</div>
+{% endblock %}

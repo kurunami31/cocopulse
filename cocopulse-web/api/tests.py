@@ -4,8 +4,10 @@ import json
 from datetime import date
 from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import Client, TestCase, override_settings
+from django.urls import reverse
 
 from collection.models import Advisory, HarvestRecord, PriceRecord
 from registry.models import Cooperative, Farm, Farmer
@@ -361,3 +363,146 @@ class TokenTests(TestCase):
         key, _ = api_models.issue("Agency")
         self.assertTrue(key.is_citywide)
         self.assertEqual(key.scope_label, "citywide")
+
+
+class KeyAdminTests(TestCase):
+    """Issue, rotate and revoke from the browser. Staff only."""
+
+    def setUp(self):
+        cache.clear()
+        self.coop = Cooperative.objects.create(name="Alpha Cooperative", barangay="Badas")
+        self.staff = User.objects.create_user("admin", password="pw", is_staff=True)
+        self.officer = User.objects.create_user("officer", password="pw")
+
+    def token_in_session(self):
+        return (self.client.session.get("api_new_token") or {}).get("token")
+
+    def api_call(self, token):
+        return self.client.get("/api/v1/", HTTP_AUTHORIZATION=f"Bearer {token}")
+
+    def payload(self, response):
+        return json.loads(response.content)
+
+    def test_a_visitor_is_sent_to_the_login_page(self):
+        response = self.client.get(reverse("api:keys"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/accounts/login/", response["Location"])
+
+    def test_a_signed_in_non_staff_account_is_refused(self):
+        self.client.force_login(self.officer)
+        self.assertEqual(self.client.get(reverse("api:keys")).status_code, 403)
+
+    def test_the_page_lists_existing_keys(self):
+        key, _ = api_models.issue("Field app", cooperative=self.coop)
+        self.client.force_login(self.staff)
+
+        response = self.client.get(reverse("api:keys"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, key.prefix)
+        self.assertContains(response, "Alpha Cooperative")
+
+    def test_issuing_a_key_shows_the_token_exactly_once(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(
+            reverse("api:key_new"), {"name": "PCA script", "note": "intake"}
+        )
+        token = self.token_in_session()
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("api:keys"))
+        key = api_models.ApiKey.objects.get(name="PCA script")
+        self.assertTrue(key.is_citywide)
+        self.assertEqual(key.note, "intake")
+
+        self.assertTrue(token.startswith("cp_"))
+        self.assertEqual(self.api_call(token).status_code, 200)
+
+        page = self.client.get(reverse("api:keys"))
+        self.assertContains(page, token)
+        self.assertNotContains(self.client.get(reverse("api:keys")), token)
+
+    def test_a_scoped_key_can_be_issued_from_the_page(self):
+        self.client.force_login(self.staff)
+
+        self.client.post(
+            reverse("api:key_new"), {"name": "Field app", "cooperative": self.coop.pk}
+        )
+
+        key = api_models.ApiKey.objects.get(name="Field app")
+        self.assertEqual(key.cooperative, self.coop)
+        self.assertFalse(key.is_citywide)
+
+    def test_an_empty_name_returns_the_form_instead_of_creating_a_key(self):
+        self.client.force_login(self.staff)
+
+        response = self.client.post(reverse("api:key_new"), {"name": ""})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This field is required.")
+        self.assertEqual(api_models.ApiKey.objects.count(), 0)
+
+    def test_rotation_retires_the_old_key_and_scopes_the_new_one_identically(self):
+        old, old_token = api_models.issue("Field app", cooperative=self.coop, note="shared")
+        self.client.force_login(self.staff)
+
+        response = self.client.post(reverse("api:key_rotate", args=[old.pk]))
+        new_token = self.token_in_session()
+        self.assertRedirects(response, reverse("api:keys"))
+
+        old.refresh_from_db()
+        self.assertFalse(old.is_active)
+        replacement = api_models.ApiKey.objects.get(is_active=True)
+        self.assertNotEqual(replacement.pk, old.pk)
+        self.assertEqual(replacement.name, "Field app")
+        self.assertEqual(replacement.cooperative, self.coop)
+        self.assertEqual(replacement.note, "shared")
+
+        self.assertEqual(self.api_call(new_token).status_code, 200)
+        refused = self.api_call(old_token)
+        self.assertEqual(refused.status_code, 401)
+        self.assertEqual(self.payload(refused)["error"]["code"], "revoked_key")
+
+    def test_a_revoked_key_cannot_be_rotated(self):
+        old, _ = api_models.issue("Old app")
+        old.is_active = False
+        old.save(update_fields=["is_active"])
+        self.client.force_login(self.staff)
+
+        self.client.post(reverse("api:key_rotate", args=[old.pk]))
+
+        self.assertEqual(api_models.ApiKey.objects.count(), 1)
+        self.assertEqual(api_models.ApiKey.objects.get().pk, old.pk)
+
+    def test_revoke_switches_the_token_off(self):
+        key, token = api_models.issue("Field app")
+        self.client.force_login(self.staff)
+
+        response = self.client.post(reverse("api:key_revoke", args=[key.pk]))
+        self.assertRedirects(response, reverse("api:keys"))
+
+        key.refresh_from_db()
+        self.assertFalse(key.is_active)
+        self.assertEqual(self.api_call(token).status_code, 401)
+
+    def test_a_get_never_rotates_or_revokes(self):
+        key, _ = api_models.issue("Field app")
+        self.client.force_login(self.staff)
+
+        self.client.get(reverse("api:key_rotate", args=[key.pk]))
+        self.client.get(reverse("api:key_revoke", args=[key.pk]))
+
+        key.refresh_from_db()
+        self.assertTrue(key.is_active)
+        self.assertEqual(api_models.ApiKey.objects.count(), 1)
+
+    def test_actions_share_the_same_staff_check(self):
+        key, _ = api_models.issue("Field app")
+        self.client.force_login(self.officer)
+
+        for name in ("api:key_rotate", "api:key_revoke"):
+            response = self.client.post(reverse(name, args=[key.pk]))
+            self.assertEqual(response.status_code, 403)
+
+        key.refresh_from_db()
+        self.assertTrue(key.is_active)

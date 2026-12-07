@@ -4,6 +4,7 @@
 {% block pagetitle %}Your profile{% endblock %}
 {% block actions %}
   {% if user.is_staff %}
+    <a class="btn btn-outline btn-sm" href="{% url 'api:keys' %}">Manage API keys</a>
     <a class="btn btn-outline btn-sm" href="/admin/">Open admin</a>
   {% endif %}
 {% endblock %}
