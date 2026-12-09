@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Contact Support · CocoPulse Analytics{% endblock %}
+{% block crumb %}Legal{% endblock %}
+{% block pagetitle %}Contact Support{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+  <section class="card card-pad" data-reveal="0">
+    <h2 class="h2 mb-4">Contact Support</h2>
+    <p class="text-muted mb-6">We're here to help. Choose the best way to reach us below.</p>
+
+    <div class="prose-space">
+      <h3 class="h3 mt-6 mb-2">Email</h3>
+      <p class="pretty mb-4">For general inquiries, technical support, privacy requests, and partnership questions:</p>
+      <p class="mb-6"><a href="mailto:dms.prime3101@gmail.com" class="text-accent underline">dms.prime3101@gmail.com</a></p>
+
+      <h3 class="h3 mt-6 mb-2">Report an Issue</h3>
+      <p class="pretty mb-4">Found a bug or have a feature request? Report it on our GitHub issue tracker:</p>
+      <p class="mb-6"><a href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener" class="text-accent underline">github.com/kurunami31/cocopulse/issues</a></p>
+
+      <h3 class="h3 mt-6 mb-2">Documentation</h3>
+      <p class="pretty mb-4">Browse the documentation for setup, usage, and API reference:</p>
+      <p class="mb-6"><a href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener" class="text-accent underline">github.com/kurunami31/cocopulse#readme</a></p>
+
+      <h3 class="h3 mt-6 mb-2">API Reference</h3>
+      <p class="pretty mb-4">View the live API documentation with endpoint details and examples:</p>
+      <p class="mb-6"><a href="{% url 'api_docs' %}" class="text-accent underline">/api/docs/</a></p>
+
+      <h3 class="h3 mt-6 mb-2">Institution</h3>
+      <p class="pretty mb-4">
+        <strong>Davao Oriental State University</strong><br>
+        Guang-Guang, Dahican, Mati City<br>
+        Davao Oriental, Philippines<br>
+        <a href="https://dosu.edu.ph" target="_blank" rel="noopener" class="text-accent underline">dosu.edu.ph</a>
+      </p>
+
+      <h3 class="h3 mt-6 mb-2">Response Time</h3>
+      <p class="pretty mb-4">We aim to respond to all inquiries within 2 business days. For urgent security issues, please email directly with "SECURITY" in the subject line.</p>
+    </div>
+  </section>
+
+  <aside class="card h-fit" data-reveal="1">
+    <div class="card-head"><h3 class="h3">Quick Links</h3></div>
+    <div class="card-pad">
+      <ul class="space-y-3 text-sm">
+        <li><a href="{% url 'privacy_policy' %}" class="text-muted hover:text-accent transition">Privacy Policy</a></li>
+        <li><a href="{% url 'terms_of_use' %}" class="text-muted hover:text-accent transition">Terms of Use</a></li>
+        <li><a href="{% url 'data_privacy_notice' %}" class="text-muted hover:text-accent transition">Data Privacy Notice</a></li>
+        <li><a href="{% url 'about' %}" class="text-muted hover:text-accent transition">About CocoPulse</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

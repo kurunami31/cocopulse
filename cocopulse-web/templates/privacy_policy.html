@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy · CocoPulse Analytics{% endblock %}
+{% block crumb %}Legal{% endblock %}
+{% block pagetitle %}Privacy Policy{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+  <section class="card card-pad" data-reveal="0">
+    <h2 class="h2 mb-4">Privacy Policy</h2>
+    <p class="text-muted mb-6">Last updated: November 2026</p>
+
+    <div class="prose-space">
+      <h3 class="h3 mt-6 mb-2">1. Information We Collect</h3>
+      <p class="pretty mb-4">CocoPulse Analytics collects information you provide directly when you use our service, such as when you create an account, submit farm records, or contact us. This may include your name, email address, cooperative affiliation, and agricultural data you submit through the platform.</p>
+
+      <h3 class="h3 mt-6 mb-2">2. How We Use Your Information</h3>
+      <p class="pretty mb-4">We use the information we collect to provide, maintain, and improve our service; process your transactions; send you administrative communications; and comply with legal obligations. Agricultural data is aggregated and anonymized for analytics and reporting purposes.</p>
+
+      <h3 class="h3 mt-6 mb-2">3. Data Sharing</h3>
+      <p class="pretty mb-4">We do not sell your personal information. We may share data with your cooperative, authorized agencies (such as the Philippine Coconut Authority and City Agriculture Office), and service providers who assist in operating the platform. All sharing is governed by data-sharing agreements.</p>
+
+      <h3 class="h3 mt-6 mb-2">4. Data Security</h3>
+      <p class="pretty mb-4">We implement appropriate technical and organizational measures to protect your information against unauthorized access, alteration, disclosure, or destruction. Access to the database is limited to assigned analysts.</p>
+
+      <h3 class="h3 mt-6 mb-2">5. Your Rights</h3>
+      <p class="pretty mb-4">Under the Data Privacy Act of 2012 (RA 10173), you have the right to access, correct, delete, and port your personal data. You may also object to processing and withdraw consent where applicable. Contact us at the address below to exercise these rights.</p>
+
+      <h3 class="h3 mt-6 mb-2">6. Data Retention</h3>
+      <p class="pretty mb-4">We retain your information only as long as necessary for the purposes described in this policy, or as required by law. Agricultural records may be retained longer for historical analysis and compliance.</p>
+
+      <h3 class="h3 mt-6 mb-2">7. Changes to This Policy</h3>
+      <p class="pretty mb-4">We may update this policy from time to time. Changes will be posted on this page with an updated revision date.</p>
+
+      <h3 class="h3 mt-6 mb-2">8. Contact Us</h3>
+      <p class="pretty mb-4">If you have questions about this Privacy Policy, please contact us at <a href="mailto:dms.prime3101@gmail.com" class="text-accent underline">dms.prime3101@gmail.com</a> or visit our <a href="{% url 'contact_support' %}" class="text-accent underline">Contact Support</a> page.</p>
+    </div>
+  </section>
+
+  <aside class="card h-fit" data-reveal="1">
+    <div class="card-head"><h3 class="h3">Related Pages</h3></div>
+    <div class="card-pad">
+      <ul class="space-y-3 text-sm">
+        <li><a href="{% url 'terms_of_use' %}" class="text-muted hover:text-accent transition">Terms of Use</a></li>
+        <li><a href="{% url 'data_privacy_notice' %}" class="text-muted hover:text-accent transition">Data Privacy Notice</a></li>
+        <li><a href="{% url 'about' %}" class="text-muted hover:text-accent transition">About CocoPulse</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

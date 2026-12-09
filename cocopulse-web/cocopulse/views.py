@@ -150,6 +150,26 @@ def profile(request):
     return render(request, "profile.html")
 
 
+def privacy_policy(request):
+    """Privacy Policy page."""
+    return render(request, "privacy_policy.html")
+
+
+def terms_of_use(request):
+    """Terms of Use page."""
+    return render(request, "terms_of_use.html")
+
+
+def data_privacy_notice(request):
+    """Data Privacy Notice page."""
+    return render(request, "data_privacy_notice.html")
+
+
+def contact_support(request):
+    """Contact Support page."""
+    return render(request, "contact_support.html")
+
+
 AUDIENCE = [
     ("Cooperative officers", "Encode harvest and price records during normal collection visits, then review what the numbers show."),
     ("Farmers", "Receive short, plain advisories by text on when to sell and which farms need replanting first."),

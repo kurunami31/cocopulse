@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Terms of Use · CocoPulse Analytics{% endblock %}
+{% block crumb %}Legal{% endblock %}
+{% block pagetitle %}Terms of Use{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+  <section class="card card-pad" data-reveal="0">
+    <h2 class="h2 mb-4">Terms of Use</h2>
+    <p class="text-muted mb-6">Last updated: November 2026</p>
+
+    <div class="prose-space">
+      <h3 class="h3 mt-6 mb-2">1. Acceptance of Terms</h3>
+      <p class="pretty mb-4">By accessing and using CocoPulse Analytics, you agree to be bound by these Terms of Use and our Privacy Policy. If you do not agree, please do not use the service.</p>
+
+      <h3 class="h3 mt-6 mb-2">2. Description of Service</h3>
+      <p class="pretty mb-4">CocoPulse Analytics is a coconut yield and copra price analytics platform for cooperatives in Mati City, Davao Oriental. The service provides data collection, validation, analytics, reporting, and advisory features through a web application and API.</p>
+
+      <h3 class="h3 mt-6 mb-2">3. User Accounts</h3>
+      <p class="pretty mb-4">You are responsible for maintaining the confidentiality of your account credentials and for all activities under your account. You must provide accurate, current, and complete information during registration and keep it updated.</p>
+
+      <h3 class="h3 mt-6 mb-2">4. Acceptable Use</h3>
+      <p class="pretty mb-4">You agree not to: (a) use the service for any unlawful purpose; (b) attempt to gain unauthorized access to any part of the system; (c) interfere with or disrupt the service; (d) transmit viruses or harmful code; (e) scrape or extract data without permission.</p>
+
+      <h3 class="h3 mt-6 mb-2">5. Data Ownership</h3>
+      <p class="pretty mb-4">You retain ownership of the agricultural data you submit. By submitting data, you grant us a license to process, store, and aggregate it for the purpose of providing the service. Aggregated, anonymized data may be used for research and public reporting.</p>
+
+      <h3 class="h3 mt-6 mb-2">6. Intellectual Property</h3>
+      <p class="pretty mb-4">The CocoPulse Analytics platform, including its design, code, and content, is owned by the developers and protected by intellectual property laws. You may not copy, modify, or distribute any part of the service without permission.</p>
+
+      <h3 class="h3 mt-6 mb-2">7. Disclaimers</h3>
+      <p class="pretty mb-4">The service is provided "as is" without warranties of any kind. We do not guarantee uninterrupted or error-free operation, or that the analytics will produce specific outcomes. Agricultural decisions based on the service are made at your own risk.</p>
+
+      <h3 class="h3 mt-6 mb-2">8. Limitation of Liability</h3>
+      <p class="pretty mb-4">To the maximum extent permitted by law, we shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the service.</p>
+
+      <h3 class="h3 mt-6 mb-2">9. Termination</h3>
+      <p class="pretty mb-4">We may suspend or terminate your access if you violate these terms. You may terminate your account at any time by contacting support.</p>
+
+      <h3 class="h3 mt-6 mb-2">10. Governing Law</h3>
+      <p class="pretty mb-4">These terms are governed by the laws of the Republic of the Philippines. Disputes shall be resolved in the courts of Mati City, Davao Oriental.</p>
+
+      <h3 class="h3 mt-6 mb-2">11. Contact</h3>
+      <p class="pretty mb-4">Questions about these Terms? Contact us at <a href="mailto:dms.prime3101@gmail.com" class="text-accent underline">dms.prime3101@gmail.com</a> or visit <a href="{% url 'contact_support' %}" class="text-accent underline">Contact Support</a>.</p>
+    </div>
+  </section>
+
+  <aside class="card h-fit" data-reveal="1">
+    <div class="card-head"><h3 class="h3">Related Pages</h3></div>
+    <div class="card-pad">
+      <ul class="space-y-3 text-sm">
+        <li><a href="{% url 'privacy_policy' %}" class="text-muted hover:text-accent transition">Privacy Policy</a></li>
+        <li><a href="{% url 'data_privacy_notice' %}" class="text-muted hover:text-accent transition">Data Privacy Notice</a></li>
+        <li><a href="{% url 'about' %}" class="text-muted hover:text-accent transition">About CocoPulse</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

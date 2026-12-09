@@ -9,6 +9,8 @@ admin.site.site_header = "CocoPulse Analytics"
 admin.site.site_title = "CocoPulse Admin"
 admin.site.index_title = "Data management"
 
+from accounts import views as accounts_views
+
 urlpatterns = [
     # "/" is handled here first: landing for visitors, dashboard once signed in.
     path("", views.home, name="home"),
@@ -17,6 +19,13 @@ urlpatterns = [
     # /api/docs/ before the JSON catch-all sees it.
     path("api/docs/", views.api_docs, name="api_docs"),
     path("profile/", views.profile, name="profile"),
+    # Legal & support pages
+    path("privacy-policy/", views.privacy_policy, name="privacy_policy"),
+    path("terms-of-use/", views.terms_of_use, name="terms_of_use"),
+    path("data-privacy-notice/", views.data_privacy_notice, name="data_privacy_notice"),
+    path("contact-support/", views.contact_support, name="contact_support"),
+    # Account registration
+    path("signup/", accounts_views.signup, name="signup"),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include("api.urls")),

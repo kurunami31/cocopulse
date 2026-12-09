@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Data Privacy Notice · CocoPulse Analytics{% endblock %}
+{% block crumb %}Legal{% endblock %}
+{% block pagetitle %}Data Privacy Notice{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-[1fr_280px]">
+  <section class="card card-pad" data-reveal="0">
+    <h2 class="h2 mb-4">Data Privacy Notice</h2>
+    <p class="text-muted mb-6">In compliance with the Data Privacy Act of 2012 (Republic Act No. 10173)</p>
+
+    <div class="prose-space">
+      <h3 class="h3 mt-6 mb-2">1. Personal Information Controller</h3>
+      <p class="pretty mb-4">CocoPulse Analytics, developed at Davao Oriental State University, Guang-Guang, Dahican, Mati City, Davao Oriental, Philippines. Contact: <a href="mailto:dms.prime3101@gmail.com" class="text-accent underline">dms.prime3101@gmail.com</a></p>
+
+      <h3 class="h3 mt-6 mb-2">2. Types of Personal Data Collected</h3>
+      <ul class="list-disc list-inside space-y-2 pretty mb-4">
+        <li>Account information: name, email, username, role, cooperative affiliation</li>
+        <li>Agricultural data: farm records, harvest volumes, tree conditions, prices, weather observations</li>
+        <li>Usage data: login timestamps, API key activity, audit logs</li>
+      </ul>
+
+      <h3 class="h3 mt-6 mb-2">3. Purpose of Processing</h3>
+      <ul class="list-disc list-inside space-y-2 pretty mb-4">
+        <li>Provide cooperative-scoped analytics and reporting</li>
+        <li>Validate and approve submitted records</li>
+        <li>Generate advisories and market information</li>
+        <li>Maintain security and audit trails</li>
+        <li>Comply with legal and regulatory requirements</li>
+      </ul>
+
+      <h3 class="h3 mt-6 mb-2">4. Legal Basis</h3>
+      <p class="pretty mb-4">Processing is based on: (a) consent for account creation and data submission; (b) legitimate interest for analytics and service improvement; (c) legal obligation for data retention and agency reporting; (d) contract performance for service delivery.</p>
+
+      <h3 class="h3 mt-6 mb-2">5. Data Sharing</h3>
+      <p class="pretty mb-4">Personal data is shared only with: (a) your cooperative officers for validation; (b) authorized government agencies (PCA, City Agriculture Office) under data-sharing agreements; (c) service providers under contract. Data is never sold or shared for marketing.</p>
+
+      <h3 class="h3 mt-6 mb-2">6. Data Subject Rights</h3>
+      <p class="pretty mb-4">Under RA 10173, you have the right to: access, correct, delete, and port your data; object to processing; withdraw consent; lodge a complaint with the National Privacy Commission. Exercise these rights by contacting us.</p>
+
+      <h3 class="h3 mt-6 mb-2">7. Retention Period</h3>
+      <p class="pretty mb-4">Account data: retained while account is active. Agricultural records: retained for 7 years for historical analysis and compliance. Audit logs: retained for 3 years. De-identified aggregates may be retained indefinitely.</p>
+
+      <h3 class="h3 mt-6 mb-2">8. Security Measures</h3>
+      <ul class="list-disc list-inside space-y-2 pretty mb-4">
+        <li>Role-based access control with cooperative scoping</li>
+        <li>Encrypted data transmission (HTTPS)</li>
+        <li>Database access limited to assigned analysts</li>
+        <li>Regular security reviews and updates</li>
+      </ul>
+
+      <h3 class="h3 mt-6 mb-2">9. Contact the Data Protection Officer</h3>
+      <p class="pretty mb-4">For privacy concerns, contact: <a href="mailto:dms.prime3101@gmail.com" class="text-accent underline">dms.prime3101@gmail.com</a> or visit <a href="{% url 'contact_support' %}" class="text-accent underline">Contact Support</a>.</p>
+    </div>
+  </section>
+
+  <aside class="card h-fit" data-reveal="1">
+    <div class="card-head"><h3 class="h3">Related Pages</h3></div>
+    <div class="card-pad">
+      <ul class="space-y-3 text-sm">
+        <li><a href="{% url 'privacy_policy' %}" class="text-muted hover:text-accent transition">Privacy Policy</a></li>
+        <li><a href="{% url 'terms_of_use' %}" class="text-muted hover:text-accent transition">Terms of Use</a></li>
+        <li><a href="{% url 'about' %}" class="text-muted hover:text-accent transition">About CocoPulse</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

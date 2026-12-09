@@ -504,6 +504,89 @@
   justify-content: center; text-align: center;
 }
 
+/* --- Footer Redesign (landing page dark theme) --- */
+.lp-foot.footer {
+  padding: 40px 28px 24px;
+  font-size: 12.5px;
+  color: #a9a49b;
+}
+
+.lp-foot.footer .footer-grid {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 880px) {
+  .lp-foot.footer .footer-grid {
+    grid-template-columns: 1.5fr 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.lp-foot.footer .footer-col { display: flex; flex-direction: column; gap: 14px; }
+
+/* About column */
+.lp-foot.footer .footer-brand { display: flex; align-items: flex-start; gap: 10px; }
+.lp-foot.footer .footer-mark img { width: 28px; height: 28px; display: block; }
+.lp-foot.footer .footer-name { 
+  display: block; 
+  font-size: 14px; 
+  font-weight: 600; 
+  color: #efece6; 
+  letter-spacing: -.015em;
+}
+.lp-foot.footer .footer-name .wm-pulse { color: var(--accent); font-style: italic; }
+.lp-foot.footer .footer-desc { color: #a9a49b; max-width: 48ch; line-height: 1.5; }
+.lp-foot.footer .footer-tagline { color: #8d887f; font-size: 11.5px; font-weight: 450; }
+
+/* Resource / Legal columns */
+.lp-foot.footer .footer-heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #7d7871;
+  margin-bottom: 4px;
+}
+.lp-foot.footer .footer-link-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.lp-foot.footer .footer-link-list a {
+  color: #c9c5bd;
+  text-decoration: none;
+  font-size: 12.5px;
+  transition: color .15s var(--ease), padding-left .15s var(--ease);
+}
+.lp-foot.footer .footer-link-list a:hover { color: #ffffff; padding-left: 2px; }
+.lp-foot.footer .footer-link-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Divider */
+.lp-foot.footer .footer-divider,
+.lp-foot.footer .lp-foot-divider {
+  height: 1px;
+  background: #26231f;
+  margin: 24px 0 16px;
+}
+
+/* Bottom section */
+.lp-foot.footer .footer-bottom,
+.lp-foot.footer .lp-foot-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #7d7871;
+  margin-top: 0;
+  padding-top: 16px;
+  border-top: 1px solid #26231f;
+}
+@media (max-width: 640px) {
+  .lp-foot.footer .footer-bottom,
+  .lp-foot.footer .lp-foot-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+.lp-foot.footer .footer-copyright { font-weight: 500; color: #a9a49b; }
+.lp-foot.footer .footer-privacy { color: #7d7871; }
+.lp-foot.footer .footer-university { color: #7d7871; }
+
 /* ============================================================
    About page — same public shell as the landing
    ============================================================ */

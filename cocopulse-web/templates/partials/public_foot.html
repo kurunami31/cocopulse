@@ -1,40 +1,43 @@
 {% load static %}
-<footer class="lp-foot">
-  <div class="lp-foot-grid">
-    <div>
-      <a class="lp-brand" href="{% url 'home' %}">
-        <img src="{% static 'img/icon.png' %}?v=2" alt="">
-        <b><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span></b>
-      </a>
-      <p class="lp-foot-tag">Coconut yield and copra price analytics for Mati City, Davao Oriental.</p>
+<footer class="lp-foot footer" role="contentinfo">
+  <div class="lp-foot-grid footer-grid">
+    <div class="footer-col footer-about">
+      <div class="footer-brand">
+        <span class="footer-mark"><img src="{% static 'img/icon.png' %}?v=2" alt=""></span>
+        <span class="footer-name"><span class="wm-coco">Coco</span><span class="wm-pulse">Pulse</span> Analytics</span>
+      </div>
+      <p class="footer-desc">Coconut Yield and Copra Price Analytics for Mati City, Davao Oriental.</p>
+      <p class="footer-tagline">Empowering better agricultural decisions through data.</p>
     </div>
 
-    <div>
-      <h3>Resources</h3>
-      <ul>
-        <li><a href="{% url 'about' %}">About the project</a></li>
-        <li><a href="{% url 'api_docs' %}">API reference</a></li>
+    <nav class="footer-col footer-resources" aria-label="Resources">
+      <h3 class="footer-heading">Resources</h3>
+      <ul class="footer-link-list">
+        <li><a href="{% url 'about' %}">About CocoPulse</a></li>
         <li><a href="https://github.com/kurunami31/cocopulse#readme" target="_blank" rel="noopener">Documentation</a></li>
-        <li><a href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        <li><a href="{% url 'api_docs' %}">API Reference</a></li>
+        <li><a href="{% url 'analytics:dashboard' %}">Data Sources</a></li>
+        <li><a href="https://github.com/kurunami31/cocopulse/issues" target="_blank" rel="noopener">Report an Issue</a></li>
+        <li><a href="{% url 'signup' %}">Sign up</a></li>
       </ul>
-    </div>
+    </nav>
 
-    <div>
-      <h3>Project</h3>
-      <ul>
-        <li><a href="{% url 'about' %}">The team</a></li>
-        <li><span class="lp-foot-plain">BS Information Technology</span></li>
-        <li><span class="lp-foot-plain">Davao Oriental State University</span></li>
+    <nav class="footer-col footer-legal" aria-label="Legal &amp; Support">
+      <h3 class="footer-heading">Legal &amp; Support</h3>
+      <ul class="footer-link-list">
+        <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+        <li><a href="{% url 'terms_of_use' %}">Terms of Use</a></li>
+        <li><a href="{% url 'data_privacy_notice' %}">Data Privacy Notice</a></li>
+        <li><a href="{% url 'contact_support' %}">Contact Support</a></li>
       </ul>
-    </div>
-
-    <div>
-      <h3>Handling</h3>
-      <p class="lp-foot-note">Data handled under the Data Privacy Act of 2012 (RA 10173).</p>
-    </div>
+    </nav>
   </div>
 
-  <div class="lp-foot-bottom">
-    <span>© {% now "Y" %} CocoPulse Analytics · Mati City, Davao Oriental</span>
+  <div class="footer-divider lp-foot-divider" aria-hidden="true"></div>
+
+  <div class="footer-bottom lp-foot-bottom">
+    <p class="footer-copyright">&copy; 2026 CocoPulse Analytics. All rights reserved.</p>
+    <p class="footer-privacy">Data protected under the Data Privacy Act of 2012 (RA 10173).</p>
+    <p class="footer-university">Developed at Davao Oriental State University.</p>
   </div>
 </footer>
