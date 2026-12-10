@@ -5,7 +5,7 @@ that cooperative's alone; pass ``None`` and they are citywide. The views decide
 which one applies through ``accounts.scoping.cooperative_for``.
 """
 import pandas as pd
-from django.db.models import Avg, Sum
+from django.db.models import Avg, Count, Sum
 from django.utils import timezone
 
 from accounts.scoping import FARM_PATH, HARVEST_PATH, narrow
@@ -44,6 +44,8 @@ def kpis(cooperative=None):
         "approved_harvests": approved.count(),
         "pending": _harvests(cooperative, status="pending").count()
         + _prices(cooperative, status="pending").count(),
+        "rejected": _harvests(cooperative, status="rejected").count()
+        + _prices(cooperative, status="rejected").count(),
         "total_volume_kg": float(approved.aggregate(s=Sum("volume_kg"))["s"] or 0),
         "avg_price": float(approved_prices.aggregate(a=Avg("price_per_kg"))["a"] or 0),
     }
@@ -179,3 +181,39 @@ def benchmarking(cooperative=None):
         return df
     df["percentile"] = (df["yield_per_ha"].rank(pct=True) * 100).round(1)
     return df
+
+
+def cooperative_comparison():
+    """Approved volume and average price per cooperative, citywide only.
+
+    The agency dashboard compares cooperatives without naming a farmer or a
+    farm, so the summary cannot be traced back to a household.
+    """
+    volume = {
+        row["farm__farmer__cooperative_id"]: float(row["total_kg"] or 0)
+        for row in HarvestRecord.objects.filter(status="approved")
+        .values("farm__farmer__cooperative_id")
+        .annotate(total_kg=Sum("volume_kg"))
+    }
+    prices = {
+        row["cooperative_id"]: (
+            float(row["avg_price"] or 0),
+            row["quotes"],
+        )
+        for row in PriceRecord.objects.filter(status="approved")
+        .values("cooperative_id")
+        .annotate(avg_price=Avg("price_per_kg"), quotes=Count("id"))
+    }
+    rows = []
+    for cooperative in Cooperative.objects.all():
+        avg_price, quotes = prices.get(cooperative.pk, (0.0, 0))
+        rows.append(
+            {
+                "cooperative": cooperative.name,
+                "barangay": cooperative.barangay,
+                "total_kg": volume.get(cooperative.pk, 0.0),
+                "avg_price": avg_price,
+                "quotes": quotes,
+            }
+        )
+    return sorted(rows, key=lambda r: r["total_kg"], reverse=True)

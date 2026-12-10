@@ -26,6 +26,9 @@ urlpatterns = [
     path("contact-support/", views.contact_support, name="contact_support"),
     # Account registration
     path("signup/", accounts_views.signup, name="signup"),
+    # The explicit login route wins over the auth include so the combined
+    # sign-in / sign-up page is the one that renders.
+    path("accounts/login/", accounts_views.login_view, name="login"),
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include("api.urls")),

@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.permissions import require_roles
 from accounts.scoping import cooperative_for, narrow
 
 from . import importer, messaging
@@ -11,6 +12,7 @@ from .models import Advisory, HarvestRecord, PriceRecord
 
 
 @login_required
+@require_roles("admin", "officer")
 def harvest_create(request):
     cooperative = cooperative_for(request.user)
     form = HarvestForm(request.POST or None, cooperative=cooperative)
@@ -22,6 +24,7 @@ def harvest_create(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def price_create(request):
     cooperative = cooperative_for(request.user)
     form = PriceForm(request.POST or None, cooperative=cooperative)
@@ -33,6 +36,7 @@ def price_create(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def tree_create(request):
     cooperative = cooperative_for(request.user)
     form = TreeConditionForm(request.POST or None, cooperative=cooperative)
@@ -44,6 +48,7 @@ def tree_create(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def advisory_create(request):
     cooperative = cooperative_for(request.user)
     form = AdvisoryForm(request.POST or None, cooperative=cooperative)
@@ -57,6 +62,7 @@ def advisory_create(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def advisory_send(request, pk):
     """Dispatch one draft advisory and report what the provider returned."""
     if request.method != "POST":
@@ -81,6 +87,7 @@ def advisory_send(request, pk):
 
 
 @login_required
+@require_roles("admin", "officer")
 def advisories(request):
     cooperative = cooperative_for(request.user)
     rows = narrow(Advisory.objects.all(), cooperative, "cooperative")
@@ -88,6 +95,7 @@ def advisories(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def queue(request):
     cooperative = cooperative_for(request.user)
     harvests = narrow(
@@ -106,6 +114,7 @@ def queue(request):
 
 
 @login_required
+@require_roles("admin", "officer")
 def set_status(request, kind, pk, status):
     if request.method != "POST":
         return redirect("collection:queue")
@@ -128,6 +137,7 @@ def set_status(request, kind, pk, status):
 
 
 @login_required
+@require_roles("admin", "officer")
 def import_data(request):
     """Import harvest / price / tree / weather / registry rows from CSV or XLSX.
 

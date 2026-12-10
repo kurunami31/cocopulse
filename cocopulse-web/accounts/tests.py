@@ -14,7 +14,7 @@ from accounts.models import Profile
 from accounts.scoping import cooperative_for
 from analytics import services
 from collection import importer
-from collection.models import HarvestRecord, PriceRecord
+from collection.models import Advisory, HarvestRecord, PriceRecord
 from registry.models import Cooperative, Farm, Farmer
 
 TODAY = date(2026, 10, 1)
@@ -205,3 +205,140 @@ class ScopedImportTests(ScopeBase):
         )
         result = importer.run("harvest", self.upload(payload))
         self.assertEqual(result.created, 1)
+
+
+class RoleAccessTests(ScopeBase):
+    """Each role gets its own dashboard and its own set of allowed actions."""
+
+    def setUp(self):
+        super().setUp()
+        self.agency = self.user("agency", "agency", None)
+        self.agency_farmer = Farmer.objects.create(
+            cooperative=self.alpha, name="Private Person", consent_given=True
+        )
+
+    def test_each_role_lands_on_its_own_dashboard(self):
+        cases = [
+            (self.officer, "analytics/dashboard_officer.html"),
+            (self.analyst, "analytics/dashboard_admin.html"),
+            (self.agency, "analytics/dashboard_agency.html"),
+        ]
+        for user, template in cases:
+            self.login(user)
+            response = self.client.get(reverse("analytics:dashboard"))
+            self.assertEqual(response.status_code, 200, template)
+            self.assertTemplateUsed(response, template)
+
+    def test_officer_dashboard_stays_inside_the_cooperative(self):
+        self.login(self.officer)
+        response = self.client.get(reverse("analytics:dashboard"))
+        self.assertContains(response, "Alpha Cooperative")
+        self.assertNotContains(response, "Beta Cooperative")
+
+    def test_agency_cannot_open_any_write_page(self):
+        self.login(self.agency)
+        names = [
+            "collection:harvest_new",
+            "collection:price_new",
+            "collection:tree_new",
+            "collection:advisory_new",
+            "collection:advisories",
+            "collection:import",
+            "collection:queue",
+        ]
+        for name in names:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 403, name)
+
+    def test_refused_action_gets_the_branded_page(self):
+        self.login(self.agency)
+        response = self.client.get(reverse("collection:queue"))
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "ERROR 403", status_code=403)
+
+    def test_agency_cannot_approve_or_send(self):
+        pending = HarvestRecord.objects.create(
+            farm=self.alpha_farm, date=TODAY, volume_kg=Decimal("8.00")
+        )
+        advisory = Advisory.objects.create(
+            cooperative=self.alpha, message="Hold stock", channel="SMS", status="draft"
+        )
+        self.login(self.agency)
+        approved = self.client.post(
+            reverse("collection:set_status", args=["harvest", pending.pk, "approved"])
+        )
+        sent = self.client.post(reverse("collection:advisory_send", args=[advisory.pk]))
+        self.assertEqual(approved.status_code, 403)
+        self.assertEqual(sent.status_code, 403)
+        pending.refresh_from_db()
+        advisory.refresh_from_db()
+        self.assertEqual(pending.status, "pending")
+        self.assertEqual(advisory.status, "draft")
+
+    def test_agency_dashboard_is_aggregated_and_read_only(self):
+        self.login(self.agency)
+        response = self.client.get(reverse("analytics:dashboard"))
+        self.assertContains(response, "Read-only")
+        self.assertContains(response, "Cooperative comparison")
+        # farmer-level identity never reaches the agency view
+        self.assertNotContains(response, self.agency_farmer.name)
+        self.assertNotContains(response, "Validation queue")
+
+
+class SignUpRoleTests(TestCase):
+    """Public registration must not mint an analyst account."""
+
+    def setUp(self):
+        self.coop = Cooperative.objects.create(name="Alpha Cooperative", barangay="Badas")
+        self.password = "Str0ngPassw0rd!xyz"
+
+    def signup(self, **overrides):
+        payload = {
+            "username": "newuser",
+            "email": "new@example.com",
+            "role": "officer",
+            "cooperative": self.coop.pk,
+            "password1": self.password,
+            "password2": self.password,
+        }
+        payload.update(overrides)
+        return self.client.post(reverse("signup"), payload)
+
+    def test_signup_cannot_create_an_analyst(self):
+        response = self.signup(role="admin")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("role", response.context["form"].errors)
+        self.assertFalse(User.objects.filter(username="newuser").exists())
+
+    def test_officer_signup_still_needs_a_cooperative(self):
+        response = self.signup(cooperative="")
+        self.assertIn("cooperative", response.context["form"].errors)
+
+    def test_agency_signup_ignores_a_chosen_cooperative(self):
+        response = self.signup(role="agency")
+        self.assertEqual(response.status_code, 302)
+        profile = Profile.objects.get(user__username="newuser")
+        self.assertEqual(profile.role, "agency")
+        self.assertIsNone(profile.cooperative)
+
+
+class AuthPageTests(TestCase):
+    """Sign in and sign up share one page; the mode picks the open pane."""
+
+    def test_login_page_opens_on_sign_in(self):
+        response = self.client.get(reverse("login"))
+        self.assertTemplateUsed(response, "registration/auth.html")
+        self.assertEqual(response.context["mode"], "login")
+        self.assertContains(response, "Create an account")
+
+    def test_signup_page_opens_on_sign_up(self):
+        response = self.client.get(reverse("signup"))
+        self.assertTemplateUsed(response, "registration/auth.html")
+        self.assertEqual(response.context["mode"], "signup")
+
+    def test_login_still_rejects_bad_credentials(self):
+        User.objects.create_user("officer", password="pw")
+        response = self.client.post(
+            reverse("login"), {"username": "officer", "password": "nope"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "incorrect")

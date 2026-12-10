@@ -1,0 +1,78 @@
+{% load static %}
+<section class="mt-4 card mk" data-market data-market-url="{% url 'analytics:market_live' %}"
+         data-spotlight>
+  <div class="card-head mk-head">
+    <div>
+      <h2 class="h2">
+        Market board
+        <span class="badge badge-ok mk-live" title="Checks for new approved quotes every 60 seconds">
+          <span class="dot" aria-hidden="true"></span>Live
+        </span>
+      </h2>
+      <p class="text-xs text-subtle">Latest approved quote per buyer, against that buyer&rsquo;s previous quote.</p>
+    </div>
+    <div class="mk-side">
+      <span class="mk-stamp is-live" data-market-stamp>Checked just now</span>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:prices' %}">Price trends</a>
+    </div>
+  </div>
+
+  <div class="card-pad">
+    <div class="empty" data-market-empty {% if market.quotes %}hidden{% endif %}>
+      <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 3 8-9"/><path d="M20 5h-4M20 5v4"/></svg></span>
+      <span class="empty-title">No approved quotes yet</span>
+      <span class="empty-text">Approved copra buying prices appear here. The board fills in on its own.</span>
+      {% if can_write %}<a class="btn btn-outline btn-sm mt-1" href="{% url 'collection:price_new' %}">Record price</a>{% endif %}
+    </div>
+
+    <div data-market-table {% if not market.quotes %}hidden{% endif %}>
+      <p class="mk-tally" data-market-tally>
+        Average <b class="tnum">PHP {{ market.average|floatformat:2 }}</b> per kg
+        <span class="mk-sep" aria-hidden="true">&middot;</span> {{ market.count }} buyer{{ market.count|pluralize }}
+        {% if market.up or market.down or market.flat %}
+          <span class="mk-sep" aria-hidden="true">&middot;</span> {{ market.up }} up, {{ market.down }} down{% if market.flat %}, {{ market.flat }} unchanged{% endif %}
+        {% endif %}
+        <span class="mk-sep" aria-hidden="true">&middot;</span> quoted through {{ market.as_of|date:"j M Y" }}
+      </p>
+
+      <div class="mk-scroll">
+        <table class="mk-table">
+          <thead>
+            <tr>
+              <th scope="col">Buyer</th>
+              <th scope="col" class="num">Quote</th>
+              <th scope="col" class="num">Change</th>
+              <th scope="col" class="num mk-col-date">Quoted</th>
+            </tr>
+          </thead>
+          <tbody data-market-body>
+            {% for q in market.quotes %}
+              <tr data-buyer="{{ q.buyer }}"
+                  data-stamp="{{ q.price|floatformat:2 }}|{{ q.date|date:'Y-m-d' }}">
+                <td class="mk-who">
+                  <span class="mk-buyer">{{ q.buyer }}</span>
+                  <span class="mk-soft mk-source" title="{{ q.grade }} &middot; {{ q.cooperative }}">{{ q.grade }} &middot; {{ q.cooperative }}</span>
+                </td>
+                <td class="num"><b class="tnum">{{ q.price|floatformat:2 }}</b> <span class="mk-unit">PHP/kg</span></td>
+                <td class="num">
+                  {% if q.change is None %}
+                    <span class="mk-flat">First quote</span>
+                  {% else %}
+                    <span class="mk-move tnum {% if q.change > 0 %}is-up{% elif q.change < 0 %}is-down{% else %}is-flat{% endif %}"
+                          title="Previous quote {{ q.previous|floatformat:2 }} PHP/kg on {{ q.previous_date|date:'j M Y' }}">
+                      {% if q.change > 0 %}+{% endif %}{{ q.change|floatformat:2 }}
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="num mk-col-date"><span class="mk-soft tnum">{{ q.date|date:"j M" }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <span class="sr-only" role="status" data-market-status></span>
+  </div>
+</section>
+<script src="{% static 'js/market.js' %}?v=1" defer></script>

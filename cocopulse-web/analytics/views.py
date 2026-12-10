@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
+from accounts.permissions import dashboard_template, role_for
 from accounts.scoping import cooperative_for
 
 from . import services
@@ -10,17 +11,24 @@ from . import services
 
 @login_required
 def dashboard(request):
+    """One URL, three workspaces: the template follows the account's role."""
+    role = role_for(request.user)
     cooperative = cooperative_for(request.user)
-    return render(
-        request,
-        "dashboard.html",
-        {
-            "kpis": services.kpis(cooperative),
-            "production": services.monthly_production(cooperative).to_dict("records"),
-            "price": services.price_trends(cooperative).to_dict("records"),
-            "market": services.market_board(cooperative),
-        },
-    )
+    context = {
+        "role": role,
+        "kpis": services.kpis(cooperative),
+        "production": services.monthly_production(cooperative).to_dict("records"),
+        "price": services.price_trends(cooperative).to_dict("records"),
+        "market": services.market_board(cooperative),
+    }
+    if role == "admin":
+        # The analyst scans the citywide spread, not one cooperative.
+        farms = services.yield_by_farm(cooperative).to_dict("records")
+        context["top_farms"] = farms[:5]
+        context["bottom_farms"] = list(reversed(farms[-5:]))
+    elif role == "agency":
+        context["coops"] = services.cooperative_comparison()
+    return render(request, dashboard_template(request.user), context)
 
 
 @login_required

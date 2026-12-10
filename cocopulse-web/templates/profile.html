@@ -58,6 +58,19 @@
         analytics, the validation queue, the record forms and both spreadsheet exports all
         follow that one rule.</span>
     </p>
+    {% elif role == "agency" %}
+    <p class="scope-note mt-4">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span>Agency and buyer access is <b>read-only</b>. You see citywide aggregate figures
+        and can download reports, but you cannot record, import, validate, or send advisories.</span>
+    </p>
+    {% elif role == "admin" %}
+    <p class="scope-note mt-4">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+      <span>Analyst access is citywide: every cooperative's records, the full validation
+        queue, imports, advisories and reports. You can also manage API keys and the data
+        in the admin when your account is staff.</span>
+    </p>
     {% endif %}
 
     <div class="flex flex-wrap gap-2 mt-5">

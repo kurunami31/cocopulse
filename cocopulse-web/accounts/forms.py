@@ -12,24 +12,26 @@ class SignUpForm(UserCreationForm):
 
     email = forms.EmailField(
         required=True,
-        help_text="Required. Used for account recovery and notifications.",
+        help_text="Used for account recovery.",
     )
+    # Analyst accounts are not self-service: they see every cooperative's data
+    # and can record for any of them, so staff create them in the admin.
     role = forms.ChoiceField(
-        choices=Profile.ROLES,
-        help_text="Your role determines what data you can access.",
+        choices=[c for c in Profile.ROLES if c[0] != "admin"],
+        help_text="Officers are scoped to one cooperative; agencies are read-only.",
     )
     cooperative = forms.ModelChoiceField(
         queryset=None,
         required=False,
-        empty_label="Select cooperative (required for officers)",
-        help_text="Required for cooperative officers. Leave blank for admins/agency.",
+        empty_label="Select your cooperative",
+        help_text="Required for officers. Agencies skip it.",
     )
 
     class Meta:
         model = User
         fields = ("username", "email", "role", "cooperative", "password1", "password2")
         help_texts = {
-            "username": "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.",
+            "username": "Letters, digits and @/./+/-/_ only.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -47,9 +49,10 @@ class SignUpForm(UserCreationForm):
 
         if role == "officer" and not cooperative:
             self.add_error("cooperative", "Cooperative officers must select a cooperative.")
-        if role != "officer" and cooperative:
-            # Allow but not required
-            pass
+        if role != "officer":
+            # Only an officer's data is scoped to one cooperative; an agency
+            # account is citywide read-only, so a leftover selection is dropped.
+            cleaned_data["cooperative"] = None
 
         return cleaned_data
 

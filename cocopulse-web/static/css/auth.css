@@ -1,0 +1,258 @@
+/* Shared shell for the sign-in and sign-up pages.
+   Same tokens as app.css: cream background, one green accent, Outfit text. */
+
+.auth { min-height: 100dvh; display: grid; place-items: center; padding: 28px; }
+.auth-shell {
+  width: 100%; max-width: 940px; position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 20px; box-shadow: var(--shadow-pop); overflow: hidden;
+}
+
+/* ---------- brand panel ---------- */
+.auth-brand {
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 32px 32px 26px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+    var(--accent-soft);
+}
+.auth-brand .brand-logo img { height: 38px; width: auto; }
+.brand-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.auth-brand .eyebrow {
+  font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
+}
+.auth-brand h1 {
+  font-size: 25px; line-height: 1.18; letter-spacing: -.03em;
+  font-weight: 600; color: var(--accent-ink);
+}
+.auth-brand .lead {
+  font-size: 13.5px; line-height: 1.55;
+  color: color-mix(in srgb, var(--accent-ink) 80%, transparent);
+}
+.points { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 14px; }
+.points li { display: flex; gap: 11px; align-items: flex-start; }
+.points .pi {
+  flex: none; width: 24px; height: 24px; border-radius: 8px;
+  display: grid; place-items: center; margin-top: 1px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+.points b {
+  display: block; font-size: 12.5px; font-weight: 600;
+  color: var(--accent-ink); letter-spacing: -.005em;
+}
+.points span {
+  display: block; font-size: 12px; line-height: 1.45;
+  color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+}
+.brand-foot {
+  margin-top: auto; padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: 11.5px; line-height: 1.5;
+  color: color-mix(in srgb, var(--accent-ink) 72%, transparent);
+}
+
+/* ---------- form panel ---------- */
+.auth-form { padding: 28px 32px 22px; display: flex; flex-direction: column; }
+.auth-head h1 { font-size: 19px; letter-spacing: -.025em; font-weight: 600; color: var(--ink); }
+.auth-head p { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+.section { margin-top: 15px; }
+.section > h2 {
+  font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--subtle); margin-bottom: 7px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.label { font-size: 12.5px; font-weight: 550; color: var(--ink); }
+.help { font-size: 11px; color: var(--subtle); line-height: 1.4; }
+.error-text { font-size: 11.5px; color: var(--danger); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field-row .field { margin-bottom: 0; }
+
+form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+form select {
+  width: 100%; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 8px 11px; font-size: 13px; font-family: inherit;
+  transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+form select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 17px, calc(100% - 13px) 17px;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+  padding-right: 34px;
+}
+form input:hover, form select:hover { border-color: var(--muted); }
+form input:focus, form select:focus, .select-field.is-open .select-trigger {
+  outline: none;
+  /* A single ring: the app's two-layer --ring loses its left and right sides
+     in Chromium when it carries a color-mix shadow. */
+  box-shadow: 0 0 0 3px rgba(29, 111, 82, .22);
+}
+.dark form input:focus, .dark form select:focus,
+.dark .select-field.is-open .select-trigger { box-shadow: 0 0 0 3px rgba(88, 195, 154, .28); }
+/* The dropdown keeps its quiet border; only the glow marks focus/open. */
+.select-trigger:focus, .select-trigger:focus-visible {
+  outline: none; border-color: var(--line-strong);
+  box-shadow: 0 0 0 3px rgba(29, 111, 82, .22);
+}
+.dark .select-trigger:focus, .dark .select-trigger:focus-visible {
+  border-color: var(--line-strong); box-shadow: 0 0 0 3px rgba(88, 195, 154, .28);
+}
+form input::placeholder { color: var(--subtle); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 14px; border-radius: var(--r-md);
+  font-family: inherit; font-size: 13px; font-weight: 550; letter-spacing: -.005em;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease), transform .08s var(--ease);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.dark .btn-primary { color: #0b1f18; }
+.w-full { width: 100%; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.text-sm { font-size: 12.5px; }
+.text-muted { color: var(--muted); }
+.text-accent { color: var(--accent); }
+.underline { text-decoration: underline; }
+
+.auth-note {
+  margin-top: 8px; font-size: 11px; line-height: 1.4;
+  color: var(--subtle);
+}
+.auth-foot {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+  text-align: center; font-size: 12.5px; color: var(--muted);
+}
+.auth-legal {
+  margin-top: 16px; text-align: center; font-size: 11px; color: var(--subtle);
+}
+.auth-legal a { color: var(--muted); }
+
+/* ---------- demo account hints ---------- */
+.hint-title {
+  margin: 16px 0 7px; font-size: 10px; font-weight: 600; letter-spacing: .09em;
+  text-transform: uppercase; color: var(--subtle);
+}
+.hint { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hint code {
+  display: block; padding: 5px 8px; border-radius: 6px;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+
+/* ---------- sliding switch between the two forms ---------- */
+.auth-tabs {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr;
+  padding: 3px; margin-bottom: 16px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2);
+}
+.auth-tabs .tab-pill {
+  position: absolute; top: 3px; bottom: 3px; left: 3px;
+  width: calc(50% - 3px); border-radius: 999px;
+  background: var(--surface); box-shadow: var(--shadow-card);
+  transition: transform .28s var(--ease);
+}
+.auth-tabs[data-active="signup"] .tab-pill { transform: translateX(calc(100% + 3px)); }
+.auth-tab {
+  position: relative; z-index: 1; padding: 7px 0; text-align: center;
+  font-size: 12.5px; font-weight: 550; color: var(--muted);
+  text-decoration: none; border-radius: 999px;
+  transition: color .2s var(--ease);
+}
+.auth-tab:hover { color: var(--ink); }
+.auth-tab.is-active { color: var(--accent-ink); }
+
+/* Both panes share one stage. With JS the stage is height-animated and the
+   panes overlap; without it they stack and the hidden one stays hidden. */
+.auth-stage.is-live { position: relative; overflow: hidden; transition: height .4s var(--ease); }
+.auth-stage.is-live .auth-pane {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transition: opacity .26s var(--ease), visibility 0s .32s;
+}
+.auth-pane .auth-foot { margin-top: auto; }
+.auth-pane[data-auth-pane="login"] .hint-title { margin-top: auto; padding-top: 20px; }
+.auth-stage.is-live .auth-pane.is-active {
+  opacity: 1; visibility: visible;
+  transition: opacity .3s var(--ease);
+}
+.auth-stage.is-live[data-dir="forward"] .auth-pane.is-active { animation: pane-in-right .4s var(--ease); }
+.auth-stage.is-live[data-dir="back"] .auth-pane.is-active { animation: pane-in-left .4s var(--ease); }
+@keyframes pane-in-right {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pane-in-left {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-tabs .tab-pill, .auth-stage.is-live, .auth-stage.is-live .auth-pane { transition: none; }
+  .auth-stage.is-live .auth-pane.is-active { animation: none; }
+}
+
+
+/* ---------- custom select: pill options, animated chevron ---------- */
+.select-field { position: relative; }
+.select-field select.select-native {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.select-trigger {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px 11px; font-family: inherit; font-size: 13px;
+  color: var(--ink); background: var(--surface); text-align: left;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background .15s var(--ease), border-color .15s var(--ease), box-shadow .15s var(--ease);
+}
+.select-trigger:hover { border-color: var(--muted); }
+.select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select-value.is-placeholder { color: var(--subtle); }
+.select-chevron { flex: none; color: var(--muted); transition: transform .2s var(--ease); }
+.select-field.is-open .select-chevron { transform: rotate(180deg); }
+.select-menu {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px);
+  margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 0;
+  border-radius: 14px; box-shadow: var(--shadow-pop);
+  max-height: 210px; overflow-y: auto;
+}
+.select-menu[hidden] { display: none; }
+.select-field.drop-up .select-menu { top: auto; bottom: calc(100% + 6px); }
+.select-option {
+  padding: 7px 12px; border-radius: 999px; font-size: 13px; line-height: 1.3;
+  color: var(--ink); cursor: pointer;
+}
+.select-option.is-placeholder { color: var(--subtle); }
+.select-option.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+
+@media (max-width: 560px) {
+  .hint { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  .auth { padding: 16px; }
+  .auth-shell { grid-template-columns: 1fr; border-radius: 16px; }
+  .auth-brand { padding: 20px 22px 16px; gap: 6px; }
+  .auth-brand .brand-logo img { height: 30px; }
+  .brand-body { flex: none; justify-content: flex-start; gap: 6px; }
+  .auth-brand h1 { font-size: 19px; }
+  .auth-brand .eyebrow { display: none; }
+  .auth-brand .lead, .points, .brand-foot { display: none; }
+  .auth-form { padding: 20px 22px 18px; }
+  .field-row { grid-template-columns: 1fr; }
+}

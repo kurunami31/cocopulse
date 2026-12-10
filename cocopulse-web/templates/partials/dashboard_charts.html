@@ -1,0 +1,64 @@
+<section class="mt-4 grid gap-3 lg:grid-cols-2">
+  <div class="card" data-spotlight>
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Monthly production</h2>
+        <p class="text-xs text-subtle">Approved harvest volume, kilograms</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:yield' %}">Yield analysis</a>
+    </div>
+    <div class="card-pad">
+      {% if production %}
+        <div class="chart-wrap"><canvas id="prodChart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="empty-title">No production yet</span>
+          <span class="empty-text">Record or import harvest data, then approve it in the validation queue.</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" data-spotlight>
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Copra price</h2>
+        <p class="text-xs text-subtle">Monthly average, PHP per kilogram</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:prices' %}">Price trends</a>
+    </div>
+    <div class="card-pad">
+      {% if price %}
+        <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+      {% else %}
+        <div class="empty">
+          <span class="empty-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17l6-6 4 3 8-9"/></svg></span>
+          <span class="empty-title">No prices recorded</span>
+          <span class="empty-text">Add copra buying prices to see how they move through the year.</span>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{{ production|json_script:"production" }}
+{{ price|json_script:"pricedata" }}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const prod = JSON.parse(document.getElementById("production").textContent);
+    const price = JSON.parse(document.getElementById("pricedata").textContent);
+    if (prod.length) {
+      cpChart("prodChart", {
+        type: "bar",
+        data: { labels: prod.map(r => r.month), datasets: [{ label: "kg", data: prod.map(r => r.total_kg) }] }
+      });
+    }
+    if (price.length) {
+      cpChart("priceChart", {
+        type: "line",
+        data: { labels: price.map(r => r.month), datasets: [{ label: "PHP/kg", data: price.map(r => r.avg_price), fill: true }] }
+      });
+    }
+  });
+</script>

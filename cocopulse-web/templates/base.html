@@ -66,6 +66,7 @@
       <span class="lbl">Dashboard</span>
     </a>
 
+    {% if can_write %}
     <div class="nav-group" data-group="collect" data-key="collect">
       <button class="nav-group-btn" type="button" data-group-btn data-label="Collect">
         <svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.4-7A2 2 0 017.3 4.6h9.4A2 2 0 0118.6 6l2.4 7"/><path d="M3 13v4a2 2 0 002 2h14a2 2 0 002-2v-4"/><path d="M3 13h5l1 2h6l1-2h5"/></svg>
@@ -92,6 +93,7 @@
         </a>
       </div>
     </div>
+    {% endif %}
 
     <div class="nav-group" data-group="insights" data-key="insights">
       <button class="nav-group-btn" type="button" data-group-btn data-label="Insights">
@@ -122,10 +124,12 @@
         <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <div class="nav-group-items">
+        {% if can_write %}
         <a class="nav-link {% if path == '/collection/advisories/' or path == '/collection/advisories/new/' %}is-active{% endif %}" href="{% url 'collection:advisories' %}" data-nav-item data-label="Advisories">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
           <span class="lbl">Advisories</span>
         </a>
+        {% endif %}
         <a class="nav-link {% if path == '/reports/' %}is-active{% endif %}" href="{% url 'reports:list' %}" data-nav-item data-label="Reports">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l4 4v12a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M10 12h6M10 16h4"/></svg>
           <span class="lbl">Reports</span>
@@ -261,10 +265,12 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
     Dashboard
   </a>
+  {% if can_write %}
   <button class="mb-item {% if path == '/collection/harvest/new/' or path == '/collection/price/new/' or path == '/collection/import/' or path == '/collection/queue/' %}is-active{% endif %}" type="button" data-open-section="collect">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2.4-7A2 2 0 017.3 4.6h9.4A2 2 0 0118.6 6l2.4 7"/><path d="M3 13v4a2 2 0 002 2h14a2 2 0 002-2v-4"/><path d="M3 13h5l1 2h6l1-2h5"/></svg>
     Collect
   </button>
+  {% endif %}
   <button class="mb-item {% if path == '/yield/' or path == '/price-trends/' or path == '/benchmarking/' %}is-active{% endif %}" type="button" data-open-section="insights">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-6M22 20H2"/></svg>
     Insights

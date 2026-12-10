@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f2">
+  <title>Not allowed · CocoPulse Analytics</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("cocopulse-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        if (t === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..700&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=33">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main style="min-height:100dvh;display:grid;place-items:center;padding:26px;text-align:center;position:relative;z-index:1">
+    <div class="animate-in">
+      <img src="{% static 'img/icon.png' %}?v=2" alt="" style="width:64px;height:64px;margin:0 auto 14px;display:block">
+      <span class="mono text-subtle" style="font-size:12px;letter-spacing:.18em">ERROR 403</span>
+      <h1 class="h1 mt-3 balance" style="font-size:30px">Your role can't open that</h1>
+      <p class="lede mt-2 mx-auto pretty">
+        Recording, importing, validating and advising are limited to cooperative officers and
+        analysts. Agency and buyer accounts are read-only.
+      </p>
+      <div class="flex items-center justify-center gap-2 mt-5">
+        <a class="btn btn-primary" href="/" data-magnetic>Back to dashboard</a>
+        <a class="btn btn-outline" href="{% url 'reports:list' %}">Reports</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

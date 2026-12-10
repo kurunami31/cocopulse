@@ -36,6 +36,13 @@
 }
 .lp-nav-links a:hover { color: var(--ink); background: var(--surface-3); }
 .lp-nav-links a.is-on { color: var(--ink); background: var(--surface-3); font-weight: 550; }
+/* A button in the nav keeps the button's own colours: the link rule above
+   would otherwise paint the label muted (invisible on the green fill). */
+.lp-nav-links a.btn-primary,
+.lp-nav-links a.btn-primary:hover { color: #fff; background: var(--accent); }
+.lp-nav-links a.btn-primary:hover { background: var(--accent-hover); }
+.dark .lp-nav-links a.btn-primary,
+.dark .lp-nav-links a.btn-primary:hover { color: #0b1f18; }
 @media (max-width: 720px) { .lp-hide-sm { display: none; } }
 
 /* ---------- live market chip ----------

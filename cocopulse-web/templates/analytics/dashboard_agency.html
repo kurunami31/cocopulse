@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Market intelligence &middot; CocoPulse Analytics{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block pagetitle %}Market intelligence{% endblock %}
+{% block actions %}
+  <span class="badge badge-neutral hidden sm:inline-flex" title="Agency and buyer accounts cannot change records">
+    <span class="dot"></span>Read-only
+  </span>
+  <a class="btn btn-outline btn-sm" href="{% url 'reports:export_price_pdf' %}">Price report</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'reports:export_yield_pdf' %}">Supply report</a>
+{% endblock %}
+
+{% block content %}
+<p class="lede mb-4">
+  Citywide copra supply and buying prices. Agency and buyer accounts read the
+  aggregated numbers and download reports; they never see farmer names or
+  change a record.
+</p>
+
+<section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card kpi" data-spotlight data-tilt data-reveal="0">
+    <span class="kpi-label">Cooperatives</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.cooperatives }}">{{ kpis.cooperatives }}</span></span>
+    <span class="kpi-note">Reporting into the service</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="1">
+    <span class="kpi-label">Total volume</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.total_volume_kg|floatformat:0 }}">{{ kpis.total_volume_kg|floatformat:0 }}</span><span class="unit">kg</span></span>
+    <span class="kpi-note">Approved copra, citywide</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="2">
+    <span class="kpi-label">Average price</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.avg_price|floatformat:2 }}">{{ kpis.avg_price|floatformat:2 }}</span><span class="unit">PHP/kg</span></span>
+    <span class="kpi-note">Across all approved quotes</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="3">
+    <span class="kpi-label">Buyers quoting</span>
+    <span class="kpi-value tnum"><span data-count="{{ market.count }}">{{ market.count }}</span></span>
+    <span class="kpi-note">{{ market.up }} up, {{ market.down }} down this round</span>
+  </div>
+</section>
+
+{% include "partials/market_board.html" %}
+{% include "partials/dashboard_charts.html" %}
+
+<section class="mt-4 card overflow-hidden" data-spotlight>
+  <div class="card-head">
+    <div>
+      <h2 class="h2">Cooperative comparison</h2>
+      <p class="text-xs text-subtle">Approved volume and average buying price per cooperative &mdash; no farmer-level detail</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'analytics:benchmarking' %}">Farm benchmarking</a>
+  </div>
+  <div class="overflow-x-auto ledger">
+    <table class="table">
+      <thead><tr><th>Cooperative</th><th class="col-sm-hide">Barangay</th><th class="num">Volume (kg)</th><th class="num">Avg price</th><th class="num col-sm-hide">Quotes</th></tr></thead>
+      <tbody>
+      {% for c in coops %}
+        <tr>
+          <td class="font-medium">{{ c.cooperative }}</td>
+          <td class="muted col-sm-hide">{{ c.barangay }}</td>
+          <td class="num tnum">{{ c.total_kg|floatformat:0 }}</td>
+          <td class="num tnum">PHP {{ c.avg_price|floatformat:2 }}</td>
+          <td class="num muted col-sm-hide">{{ c.quotes }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">
+          <div class="empty">
+            <span class="empty-title">No approved records yet</span>
+            <span class="empty-text">The comparison fills in as cooperatives validate their records.</span>
+          </div>
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

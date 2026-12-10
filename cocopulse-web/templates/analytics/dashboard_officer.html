@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Cooperative dashboard &middot; CocoPulse Analytics{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block pagetitle %}{% if scope_cooperative %}{{ scope_cooperative.name }}{% else %}Your cooperative{% endif %}{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'collection:import' %}">Import data</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'collection:harvest_new' %}" data-magnetic>Record harvest</a>
+{% endblock %}
+
+{% block content %}
+<section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card kpi" data-spotlight data-tilt data-reveal="0">
+    <span class="kpi-label">Cooperative</span>
+    <span class="kpi-value tnum">1</span>
+    <span class="kpi-note">Your workspace only</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="1">
+    <span class="kpi-label">Farmers</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.farmers }}">{{ kpis.farmers }}</span></span>
+    <span class="kpi-note">On your member list</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="2">
+    <span class="kpi-label">Farms</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.farms }}">{{ kpis.farms }}</span></span>
+    <span class="kpi-note">Mapped in your barangays</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="3">
+    <span class="kpi-label">Approved harvests</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.approved_harvests }}">{{ kpis.approved_harvests }}</span></span>
+    <span class="kpi-note">Included in analysis</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="4">
+    <span class="kpi-label">Total volume</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.total_volume_kg|floatformat:0 }}">{{ kpis.total_volume_kg|floatformat:0 }}</span><span class="unit">kg</span></span>
+    <span class="kpi-note">Copra recorded by your members</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="5">
+    <span class="kpi-label">Average price</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.avg_price|floatformat:2 }}">{{ kpis.avg_price|floatformat:2 }}</span><span class="unit">PHP/kg</span></span>
+    <span class="kpi-note">Across your approved quotes</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="6">
+    <span class="kpi-label">Pending review</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.pending }}">{{ kpis.pending }}</span></span>
+    <span class="kpi-note"><a class="text-accent" href="{% url 'collection:queue' %}">Open validation queue</a></span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="7">
+    <span class="kpi-label">Next step</span>
+    <span class="kpi-value" style="font-size:19px;letter-spacing:-.02em">Record data</span>
+    <span class="kpi-note">Harvest, price, or a CSV import</span>
+  </div>
+</section>
+
+<section class="mt-4 grid gap-3 lg:grid-cols-[1.4fr_1fr]">
+  <div class="card card-pad" data-spotlight>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="h2">Waiting for your review</h2>
+        <p class="text-xs text-subtle mt-1">
+          {{ kpis.pending }} record{{ kpis.pending|pluralize }} from your cooperative need approval before they reach the analytics.
+        </p>
+      </div>
+      <a class="btn btn-primary btn-sm" href="{% url 'collection:queue' %}">Review queue</a>
+    </div>
+  </div>
+  <div class="card card-pad" data-spotlight>
+    <h2 class="h2">Keep records flowing</h2>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:price_new' %}">Record price</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:tree_new' %}">Tree condition</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:import' %}">Import file</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:advisories' %}">Advisories</a>
+    </div>
+  </div>
+</section>
+
+{% include "partials/market_board.html" %}
+{% include "partials/dashboard_charts.html" %}
+{% endblock %}

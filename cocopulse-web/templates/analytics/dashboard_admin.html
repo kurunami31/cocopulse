@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Citywide dashboard &middot; CocoPulse Analytics{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block pagetitle %}Citywide dashboard{% endblock %}
+{% block actions %}
+  <a class="btn btn-outline btn-sm" href="{% url 'collection:queue' %}">Validation queue</a>
+  <a class="btn btn-primary btn-sm" href="{% url 'collection:import' %}" data-magnetic>Import data</a>
+{% endblock %}
+
+{% block content %}
+<section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card kpi" data-spotlight data-tilt data-reveal="0">
+    <span class="kpi-label">Cooperatives</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.cooperatives }}">{{ kpis.cooperatives }}</span></span>
+    <span class="kpi-note">Subscribed to the service</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="1">
+    <span class="kpi-label">Farmers</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.farmers }}">{{ kpis.farmers }}</span></span>
+    <span class="kpi-note">With recorded consent</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="2">
+    <span class="kpi-label">Farms</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.farms }}">{{ kpis.farms }}</span></span>
+    <span class="kpi-note">Across every barangay</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="3">
+    <span class="kpi-label">Approved harvests</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.approved_harvests }}">{{ kpis.approved_harvests }}</span></span>
+    <span class="kpi-note">Included in analysis</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="4">
+    <span class="kpi-label">Total volume</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.total_volume_kg|floatformat:0 }}">{{ kpis.total_volume_kg|floatformat:0 }}</span><span class="unit">kg</span></span>
+    <span class="kpi-note">Copra recorded citywide</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="5">
+    <span class="kpi-label">Average price</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.avg_price|floatformat:2 }}">{{ kpis.avg_price|floatformat:2 }}</span><span class="unit">PHP/kg</span></span>
+    <span class="kpi-note">Across all buyers</span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="6">
+    <span class="kpi-label">Pending review</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.pending }}">{{ kpis.pending }}</span></span>
+    <span class="kpi-note"><a class="text-accent" href="{% url 'collection:queue' %}">Open validation queue</a></span>
+  </div>
+  <div class="card kpi" data-spotlight data-tilt data-reveal="7">
+    <span class="kpi-label">Rejected</span>
+    <span class="kpi-value tnum"><span data-count="{{ kpis.rejected }}">{{ kpis.rejected }}</span></span>
+    <span class="kpi-note">Kept out of the analytics</span>
+  </div>
+</section>
+
+{% include "partials/market_board.html" %}
+{% include "partials/dashboard_charts.html" %}
+
+<section class="mt-4 grid gap-3 lg:grid-cols-2">
+  <div class="card overflow-hidden" data-spotlight>
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Highest yield per hectare</h2>
+        <p class="text-xs text-subtle">Approved harvests against farm area</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'analytics:yield' %}">All farms</a>
+    </div>
+    <div class="overflow-x-auto ledger ledger-short">
+      <table class="table">
+        <thead><tr><th>Farm</th><th class="num">Area (ha)</th><th class="num">Yield (kg/ha)</th></tr></thead>
+        <tbody>
+        {% for r in top_farms %}
+          <tr>
+            <td class="font-medium">Farm {{ r.farm_id }}</td>
+            <td class="num">{{ r.area_ha|floatformat:2 }}</td>
+            <td class="num">{{ r.yield_per_ha|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3"><div class="empty"><span class="empty-title">No approved harvests yet</span></div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card overflow-hidden" data-spotlight>
+    <div class="card-head">
+      <div>
+        <h2 class="h2">Lowest yield per hectare</h2>
+        <p class="text-xs text-subtle">Farms the advisory should reach first</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'collection:advisory_new' %}">Compose advisory</a>
+    </div>
+    <div class="overflow-x-auto ledger ledger-short">
+      <table class="table">
+        <thead><tr><th>Farm</th><th class="num">Area (ha)</th><th class="num">Yield (kg/ha)</th></tr></thead>
+        <tbody>
+        {% for r in bottom_farms %}
+          <tr>
+            <td class="font-medium">Farm {{ r.farm_id }}</td>
+            <td class="num">{{ r.area_ha|floatformat:2 }}</td>
+            <td class="num">{{ r.yield_per_ha|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3"><div class="empty"><span class="empty-title">No approved harvests yet</span></div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="mt-4 card card-pad" data-spotlight>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="h2">Data quality and operations</h2>
+      <p class="text-xs text-subtle mt-1">
+        {{ kpis.pending }} record{{ kpis.pending|pluralize }} waiting, {{ kpis.rejected }} rejected.
+        Every import, edit and export is logged.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:queue' %}">Validation queue</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'collection:advisories' %}">Advisories</a>
+      <a class="btn btn-outline btn-sm" href="{% url 'reports:list' %}">Reports</a>
+      {% if user.is_staff %}<a class="btn btn-outline btn-sm" href="{% url 'api:keys' %}">API keys</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

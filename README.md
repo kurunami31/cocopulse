@@ -9,6 +9,7 @@ This repository holds the research proposal and the web-system design for the pr
 |---|---|
 | Research proposal (Chapters I–V + References) | `CocoPulse Analytics Research Proposal.docx` |
 | Presentation | `CocoPulse Analytics Research Proposal.pptx` |
+| System presentation (roles, dashboards, API) | `CocoPulse System Presentation.pptx` |
 | Web system design spec | `CocoPulse Web System Design.md` |
 | Concept paper (source) | `CocoPulse-Analytics-Concept-Paper.pdf` |
 | Session transcript | `Transcript.txt` |
